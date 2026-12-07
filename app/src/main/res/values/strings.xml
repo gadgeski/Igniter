@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Igniter</string>
+    <string name="wallpaper_description">Shader-driven live wallpapers that react to tilt and touch.</string>
 </resources>
