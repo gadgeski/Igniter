@@ -2,53 +2,30 @@ package com.gadgeski.igniter.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// -----------------------------------------------------------------------------
-// Igniter UI Brand Colors
-// App UI 用の公式カラー定義
-// - ベース: 深いネイビー / チャコール
-// - 主アクセント: ネオンシアン
-// - 補助アクセント: クールパープル
-// - 第三アクセント: サンセットアンバー
-// -----------------------------------------------------------------------------
+// 選択枠や主要操作に使うシアン。
+val IgniterPrimary = Color(0xFF58EBEE)
+val IgniterOnPrimary = Color(0xFF002426)
 
-// Primary
-// ネオン寄りシアン
-// primary 上の文字色
-val IgniterPrimary = Color(0xFF4DD0E1)
-val IgniterOnPrimary = Color(0xFF001F24)
+// 補助アクセントのバイオレットと、暖色フィルターに使うアンバー。
+val IgniterSecondary = Color(0xFFD5A8FF)
+val IgniterOnSecondary = Color(0xFF271334)
+val IgniterTertiary = Color(0xFFFFBC57)
+val IgniterOnTertiary = Color(0xFF2A1900)
 
-// Secondary
-// クールなブルーバイオレット
-val IgniterSecondary = Color(0xFF7C7BFF)
-val IgniterOnSecondary = Color(0xFF0F1033)
+// ダークモード。サムネイルの周囲を青緑がかったグラファイトで揃える。
+val IgniterBackgroundDark = Color(0xFF090F12)
+val IgniterOnBackgroundDark = Color(0xFFE6EFF0)
+val IgniterSurfaceDark = Color(0xFF122026)
+val IgniterOnSurfaceDark = IgniterOnBackgroundDark
+val IgniterSurfaceVariantDark = Color(0xFF1C2C32)
+val IgniterOnSurfaceVariantDark = Color(0xFFB6C7CA)
+val IgniterOutlineDark = Color(0xFF71878C)
 
-// Tertiary
-// サンセット寄りアンバー
-val IgniterTertiary = Color(0xFFFFB347)
-val IgniterOnTertiary = Color(0xFF2A1600)
-
-// Background / Surface (Dark)
-// 深いネイビー
-val IgniterBackgroundDark = Color(0xFF0A0F1A)
-val IgniterOnBackgroundDark = Color(0xFFEAF4FF)
-
-// カードや面の土台
-val IgniterSurfaceDark = Color(0xFF121927)
-val IgniterOnSurfaceDark = Color(0xFFEAF4FF)
-
-val IgniterSurfaceVariantDark = Color(0xFF1B2434)
-val IgniterOnSurfaceVariantDark = Color(0xFFB8C4D6)
-
-// Background / Surface (Light)
-val IgniterBackgroundLight = Color(0xFFF6FAFF)
-val IgniterOnBackgroundLight = Color(0xFF101826)
-
-val IgniterSurfaceLight = Color(0xFFFFFFFF)
-val IgniterOnSurfaceLight = Color(0xFF101826)
-
-val IgniterSurfaceVariantLight = Color(0xFFE3ECF7)
-val IgniterOnSurfaceVariantLight = Color(0xFF425066)
-
-// Outline
-val IgniterOutlineDark = Color(0xFF5D6B80)
-val IgniterOutlineLight = Color(0xFF74839A)
+// ライトモード。背景と面にも同系統の青緑をわずかに含める。
+val IgniterBackgroundLight = Color(0xFFF3F8F8)
+val IgniterOnBackgroundLight = Color(0xFF101D21)
+val IgniterSurfaceLight = Color(0xFFFBFDFD)
+val IgniterOnSurfaceLight = IgniterOnBackgroundLight
+val IgniterSurfaceVariantLight = Color(0xFFDFE9EA)
+val IgniterOnSurfaceVariantLight = Color(0xFF394D52)
+val IgniterOutlineLight = Color(0xFF61777C)

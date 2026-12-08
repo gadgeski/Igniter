@@ -13,45 +13,37 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = IgniterPrimary,
     onPrimary = IgniterOnPrimary,
-
     secondary = IgniterSecondary,
     onSecondary = IgniterOnSecondary,
-
     tertiary = IgniterTertiary,
     onTertiary = IgniterOnTertiary,
-
     background = IgniterBackgroundDark,
     onBackground = IgniterOnBackgroundDark,
-
     surface = IgniterSurfaceDark,
     onSurface = IgniterOnSurfaceDark,
-
     surfaceVariant = IgniterSurfaceVariantDark,
     onSurfaceVariant = IgniterOnSurfaceVariantDark,
-
-    outline = IgniterOutlineDark
+    outline = IgniterOutlineDark,
+    inverseSurface = IgniterOnSurfaceDark,
+    inverseOnSurface = IgniterSurfaceDark,
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = IgniterPrimary,
     onPrimary = IgniterOnPrimary,
-
     secondary = IgniterSecondary,
     onSecondary = IgniterOnSecondary,
-
     tertiary = IgniterTertiary,
     onTertiary = IgniterOnTertiary,
-
     background = IgniterBackgroundLight,
     onBackground = IgniterOnBackgroundLight,
-
     surface = IgniterSurfaceLight,
     onSurface = IgniterOnSurfaceLight,
-
     surfaceVariant = IgniterSurfaceVariantLight,
     onSurfaceVariant = IgniterOnSurfaceVariantLight,
-
-    outline = IgniterOutlineLight
+    outline = IgniterOutlineLight,
+    inverseSurface = IgniterOnSurfaceLight,
+    inverseOnSurface = IgniterSurfaceLight,
 )
 
 @Composable
@@ -63,20 +55,10 @@ fun IgniterTheme(
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) {
-                dynamicDarkColorScheme(context)
-            } else {
-                dynamicLightColorScheme(context)
-            }
+            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    MaterialTheme(colorScheme = colorScheme, typography = Typography, content = content)
 }

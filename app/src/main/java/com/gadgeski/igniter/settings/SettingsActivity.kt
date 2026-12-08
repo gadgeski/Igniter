@@ -2,52 +2,62 @@ package com.gadgeski.igniter.settings
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.edit
+import com.gadgeski.igniter.ui.theme.IgniterPrimary
+import com.gadgeski.igniter.ui.theme.IgniterSecondary
+import com.gadgeski.igniter.ui.theme.IgniterTertiary
 import com.gadgeski.igniter.ui.theme.IgniterTheme
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-class SettingsActivity : ComponentActivity() {
+private val TileShape = CutCornerShape(topStart = 10.dp, bottomEnd = 10.dp)
 
+private enum class Tone(val label: String, val accent: Color, vararg val themes: String) {
+    All("All", IgniterPrimary),
+    Amber("Amber", IgniterTertiary, "Ember Line", "Amber Iris", "Morning Room", "Splashing Ink"),
+    CyanBlue("Cyan / Blue", IgniterPrimary, "Ignition Line", "Cobalt Circuit", "Bulkhead Frost", "Abyss Tide"),
+    Violet("Violet", IgniterSecondary, "Silent City", "Summer Beach", "Large Paint",
+        "Violet Vent", "Magenta Core", "Flower Storm", "Empty Arena"),
+    Green("Green", Color(0xFF8CE9AE), "Sunlight Trees", "Viridian Line", "Jade Conduit"),
+    Mono("Mono", Color(0xFFCFD7D9), "Sparkling Sky", "Iris Core", "Void Hull",
+        "Ash Circuit", "Night Ascent", "Charcoal Drift"),
+    Rose("Rose", Color(0xFFFFABB5), "Cyberpunk", "Crimson Window");
+
+    fun includes(theme: WallpaperTheme): Boolean =
+        this == All || themes.any { it.equals(theme.displayName, ignoreCase = true) }
+}
+
+class SettingsActivity : ComponentActivity() {
     companion object {
         private const val PREFS_NAME = "igniter_prefs"
         private const val KEY_SELECTED_THEME = "selected_theme"
@@ -55,21 +65,18 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
+        val darkBar = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = darkBar, navigationBarStyle = darkBar)
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
         val initialTheme = WallpaperTheme.fromName(
             prefs.getString(KEY_SELECTED_THEME, WallpaperTheme.CYBERPUNK.name)
         )
-
         setContent {
-            IgniterTheme {
+            IgniterTheme(darkTheme = true, dynamicColor = false) {
                 SettingsScreen(
                     initialTheme = initialTheme,
                     onThemeSelected = { theme ->
-                        prefs.edit {
-                            putString(KEY_SELECTED_THEME, theme.name)
-                        }
+                        prefs.edit { putString(KEY_SELECTED_THEME, theme.name) }
                     },
                     onClose = { finish() }
                 )
@@ -85,70 +92,76 @@ private fun SettingsScreen(
     onThemeSelected: (WallpaperTheme) -> Unit,
     onClose: () -> Unit
 ) {
-    var selectedTheme by remember { mutableStateOf(initialTheme) }
-    val snackbarHostState = remember { SnackbarHostState() }
+    val colors = MaterialTheme.colorScheme
+    var selected by remember { mutableStateOf(initialTheme) }
+    var tone by rememberSaveable { mutableStateOf(Tone.All) }
+    val themes = remember(tone) { WallpaperTheme.entries.filter(tone::includes) }
+    val tones = remember { Tone.entries.filter { group -> WallpaperTheme.entries.any(group::includes) } }
+    val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var feedback by remember { mutableStateOf<Job?>(null) }
 
     Scaffold(
+        containerColor = colors.background,
         topBar = {
             TopAppBar(
-                title = { Text(text = "Wallpaper Settings") },
+                title = {
+                    Text("THEME INDEX", color = colors.onBackground, fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold)
+                },
                 actions = {
                     TextButton(onClick = onClose) {
-                        Text("Done")
+                        Text("DONE", color = colors.primary, fontFamily = FontFamily.Monospace)
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = colors.background)
             )
         },
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-                .selectableGroup(),
-            contentPadding = PaddingValues(vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Text(
-                    text = "Choose a wallpaper theme",
-                    style = MaterialTheme.typography.headlineSmall
-                )
+        snackbarHost = { SnackbarHost(snackbar) }
+    ) { insets ->
+        Column(Modifier.fillMaxSize().padding(insets)) {
+            Row(
+                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .selectableGroup().padding(horizontal = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                tones.forEach { option ->
+                    val active = tone == option
+                    Box(
+                        modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 48.dp)
+                            .selectable(selected = active, role = Role.RadioButton) { tone = option }
+                            .padding(vertical = 5.dp)
+                            .border(1.dp, if (active) option.accent else colors.outline, TileShape)
+                            .background(if (active) colors.surface else colors.background, TileShape)
+                            .padding(horizontal = 12.dp, vertical = 4.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(option.label, color = if (active) option.accent else colors.onBackground,
+                            style = MaterialTheme.typography.labelLarge, fontFamily = FontFamily.Monospace)
+                    }
+                }
             }
-
-            item {
-                Text(
-                    text = "Your selection is saved immediately and reflected in the live wallpaper.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            items(
-                items = WallpaperTheme.entries,
-                key = { it.name }
-            ) { theme ->
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    ThemeRow(
-                        theme = theme,
-                        selected = selectedTheme == theme,
-                        onClick = {
-                            if (selectedTheme != theme) {
-                                selectedTheme = theme
+            key(tone) {
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    state = rememberLazyGridState(),
+                    modifier = Modifier.fillMaxSize().selectableGroup(),
+                    contentPadding = PaddingValues(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    items(themes, key = { it.name }) { theme ->
+                        ThemeTile(theme, selected == theme) {
+                            if (selected != theme) {
                                 onThemeSelected(theme)
-
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        message = "${theme.displayName} applied"
-                                    )
+                                selected = theme
+                                feedback?.cancel()
+                                feedback = scope.launch {
+                                    snackbar.showSnackbar("${theme.displayName} applied")
                                 }
                             }
                         }
-                    )
+                    }
                 }
             }
         }
@@ -156,60 +169,30 @@ private fun SettingsScreen(
 }
 
 @Composable
-private fun ThemeRow(
-    theme: WallpaperTheme,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val thumbnailShape = RoundedCornerShape(12.dp)
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .selectable(
-                selected = selected,
-                onClick = onClick,
-                role = Role.RadioButton
-            )
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+private fun ThemeTile(theme: WallpaperTheme, selected: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier.fillMaxWidth().clip(TileShape).background(colors.surface)
+            .border(if (selected) 2.dp else 1.dp, if (selected) colors.primary else colors.outline, TileShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(2.dp)
     ) {
-        Card(
-            modifier = Modifier.size(width = 84.dp, height = 84.dp),
-            shape = thumbnailShape,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant
-            )
-        ) {
+        Box {
             Image(
-                painter = painterResource(id = theme.thumbnailDrawableRes),
-                contentDescription = "${theme.displayName} thumbnail",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clip(thumbnailShape),
-                contentScale = ContentScale.Crop
+                painter = painterResource(theme.thumbnailDrawableRes),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f)
             )
+            if (selected) {
+                Text("✓", color = colors.onPrimary, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(6.dp)
+                        .background(colors.primary, CutCornerShape(3.dp)).padding(horizontal = 6.dp)
+                        .clearAndSetSemantics { })
+            }
         }
-
-        Column(
-            modifier = Modifier.weight(1f)
-        ) {
-            Text(
-                text = theme.displayName,
-                style = MaterialTheme.typography.titleMedium
-            )
-
-            Text(
-                text = theme.description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-
-        RadioButton(
-            selected = selected,
-            onClick = null
-        )
+        Text(theme.displayName, color = colors.onSurface, fontFamily = FontFamily.Monospace,
+            style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp))
     }
 }
