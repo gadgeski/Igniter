@@ -148,11 +148,12 @@ enum class WallpaperTheme(
 
     MAGENTA_CORE(
         displayName = "Magenta Core",
+        maskDrawableRes = R.drawable.magenta_cells,
         description = "The exposed circuitry of a machine, glowing magenta.",
         backgroundDrawableRes = R.drawable.bg_magenta_core,
         thumbnailDrawableRes = R.drawable.bg_magenta_core_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_flower_storm_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_tactical_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_magenta_core_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_magenta_core_fragment_shader,
         waveBoostScale = 0.30f,
         minVisibleWaveAmplitude = 0.14f,
         maxWaveAmplitude = 1.30f,
