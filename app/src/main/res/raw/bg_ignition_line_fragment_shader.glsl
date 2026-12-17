@@ -1,7 +1,7 @@
 precision mediump float;
 varying vec2 v_TexCoord;
 uniform sampler2D u_Texture;
-uniform sampler2D u_IgnitionTraces;
+uniform sampler2D u_ThemeMask;
 uniform vec2 u_Tilt;
 uniform float u_ShutterTime;
 uniform float u_WaveProgress;
@@ -23,7 +23,7 @@ void main() {
 
     if (u_ShutterTime >= 0.0 || u_WaveIntensity > 0.0) {
         // R = conductor core, G = light spill, B = normalized arrival time.
-        vec3 trace = texture2D(u_IgnitionTraces, v_TexCoord).rgb;
+        vec3 trace = texture2D(u_ThemeMask, v_TexCoord).rgb;
         float t = u_ShutterTime;
         float boot = surge(t - 0.08 - trace.b * 1.48)
                    + 0.54 * surge(t - 1.2 - (1.0 - trace.b) * 0.61);

@@ -60,9 +60,9 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
     private var backgroundProgram = 0
     private var rippleProgram = 0
     private var backgroundTextureId = 0
-    private var traceTextureId = 0
-    private var bgTraceLoc = -1
-    private var rippleTraceLoc = -1
+    private var maskTextureId = 0
+    private var bgMaskLoc = -1
+    private var rippleMaskLoc = -1
 
     private var currentTheme = WallpaperTheme.CYBERPUNK
     private var rendererStartMs = 0L
@@ -161,10 +161,10 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
             (elapsedSec / currentTheme.waterPulseDurationSec).coerceIn(0f, 1f)
     }
 
-    private fun bindTraces(location: Int) {
+    private fun bindMask(location: Int) {
         if (location < 0) return
         GLES20.glActiveTexture(GLES20.GL_TEXTURE1)
-        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, traceTextureId)
+        GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, maskTextureId)
         GLES20.glUniform1i(location, 1)
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0)
     }
@@ -174,7 +174,7 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         if (bgPosLoc < 0 || bgUvLoc < 0 || bgTextureLoc < 0) return
 
         GLES20.glUseProgram(backgroundProgram)
-        bindTraces(bgTraceLoc)
+        bindMask(bgMaskLoc)
 
         quadBuffer.position(0)
         GLES20.glVertexAttribPointer(
@@ -250,7 +250,7 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         if (ripplePosLoc < 0 || rippleUvLoc < 0) return
 
         GLES20.glUseProgram(rippleProgram)
-        bindTraces(rippleTraceLoc)
+        bindMask(rippleMaskLoc)
 
         quadBuffer.position(0)
         GLES20.glVertexAttribPointer(
@@ -332,10 +332,13 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         rippleTimeLoc = GLES20.glGetUniformLocation(rippleProgram, "u_Time")
         rippleResolutionLoc = GLES20.glGetUniformLocation(rippleProgram, "u_Resolution")
 
-        bgTraceLoc = GLES20.glGetUniformLocation(backgroundProgram, "u_IgnitionTraces")
-        rippleTraceLoc = GLES20.glGetUniformLocation(rippleProgram, "u_IgnitionTraces")
-        if (bgTraceLoc >= 0 || rippleTraceLoc >= 0) {
-            traceTextureId = TextureHelper.loadTexture(context, R.drawable.ignition_traces)
+        bgMaskLoc = GLES20.glGetUniformLocation(backgroundProgram, "u_ThemeMask")
+        rippleMaskLoc = GLES20.glGetUniformLocation(rippleProgram, "u_ThemeMask")
+        if (bgMaskLoc >= 0 || rippleMaskLoc >= 0) {
+            maskTextureId = theme.maskDrawableRes?.let {
+                TextureHelper.loadTexture(context, it)
+            } ?: 0
+            if (maskTextureId == 0) Log.e(TAG, "Missing effect mask for $theme")
         }
 
         backgroundTextureId = TextureHelper.loadTexture(context, theme.backgroundDrawableRes)
@@ -416,10 +419,10 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
     }
 
     fun release() {
-        TextureHelper.deleteTexture(traceTextureId)
-        traceTextureId = 0
-        bgTraceLoc = -1
-        rippleTraceLoc = -1
+        TextureHelper.deleteTexture(maskTextureId)
+        maskTextureId = 0
+        bgMaskLoc = -1
+        rippleMaskLoc = -1
         TextureHelper.deleteTexture(backgroundTextureId)
         backgroundTextureId = 0
 

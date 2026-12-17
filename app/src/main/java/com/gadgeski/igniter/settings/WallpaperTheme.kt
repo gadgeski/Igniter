@@ -17,7 +17,8 @@ enum class WallpaperTheme(
     val minVisibleWaveAmplitude: Float,
     val maxWaveAmplitude: Float,
     val waterPulseDurationSec: Float,
-    val minWaveRetriggerMs: Long
+    val minWaveRetriggerMs: Long,
+    @field:DrawableRes val maskDrawableRes: Int? = null
 ) {
     CYBERPUNK(
         displayName = "Cyberpunk",
@@ -161,6 +162,7 @@ enum class WallpaperTheme(
 
     IGNITION_LINE(
         displayName = "Ignition Line",
+        maskDrawableRes = R.drawable.ignition_traces,
         description = "Cyan circuitry running vertical through dark plating.",
         backgroundDrawableRes = R.drawable.bg_ignition_line,
         thumbnailDrawableRes = R.drawable.bg_ignition_line_thumb,

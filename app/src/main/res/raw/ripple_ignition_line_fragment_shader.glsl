@@ -1,6 +1,6 @@
 precision mediump float;
 varying vec2 v_TexCoord;
-uniform sampler2D u_IgnitionTraces;
+uniform sampler2D u_ThemeMask;
 uniform vec2 u_Touch;
 uniform vec2 u_Resolution;
 uniform float u_Time;
@@ -10,7 +10,7 @@ void main() {
     delta.x *= u_Resolution.x / max(u_Resolution.y, 1.0);
     // Octagonal distance matches the vertical and 45-degree runs.
     float d = max(delta.x, delta.y) + 0.414 * min(delta.x, delta.y);
-    vec2 trace = texture2D(u_IgnitionTraces, v_TexCoord).rg;
+    vec2 trace = texture2D(u_ThemeMask, v_TexCoord).rg;
     float age = u_Time - d * 1.85;
     float front = smoothstep(-0.065, 0.0, age) * (1.0 - smoothstep(0.0, 0.35, age));
     float tail = smoothstep(0.0, 0.06, age) * (1.0 - smoothstep(0.06, 0.68, age));
