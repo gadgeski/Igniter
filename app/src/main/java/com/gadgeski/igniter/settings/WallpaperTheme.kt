@@ -22,11 +22,12 @@ enum class WallpaperTheme(
 ) {
     CYBERPUNK(
         displayName = "Cyberpunk",
-        description = "Cityscape seen through a veil of noise.",
+        maskDrawableRes = R.drawable.cyberpunk_routes,
+        description = "Amber signals crossing a smoked-glass circuit board.",
         backgroundDrawableRes = R.drawable.bg_cyberpunk,
         thumbnailDrawableRes = R.drawable.bg_cyberpunk_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_splashing_ink_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_void_hull_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_cyberpunk_bus_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_cyberpunk_bus_fragment_shader,
         waveBoostScale = 0.28f,
         minVisibleWaveAmplitude = 0.14f,
         maxWaveAmplitude = 1.35f,
