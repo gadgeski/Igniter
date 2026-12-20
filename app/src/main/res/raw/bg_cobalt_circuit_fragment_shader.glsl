@@ -19,8 +19,9 @@ float facet(vec2 p, vec2 center, float t, float delay) {
 void main() {
     vec2 uv = v_TexCoord;
     vec3 ink = texture2D(u_Texture,uv).rgb;
-    float blue = smoothstep(0.07,0.31,ink.b-ink.r);
-    float metal = smoothstep(0.19,0.55,ink.g);
+    // Separate saturated cobalt from the cooler, muted metal tracks.
+    float blue = smoothstep(0.045,0.24,ink.b-ink.g);
+    float metal = smoothstep(0.12,0.39,ink.g)*(1.0-blue);
     float t = u_ShutterTime;
     float lift = 0.0;
     float sweep = 0.0;
@@ -44,7 +45,10 @@ void main() {
     float shine = 1.0-smoothstep(0.0,0.15,abs(plane-0.63-dot(tilt,vec2(0.5,0.46))));
     float motion = 1.0-smoothstep(0.0,0.16,abs(plane-1.65*u_WaveProgress+0.19));
     sweep += 0.55*shine*min(length(tilt),1.0)+0.65*motion*u_WaveIntensity;
-    vec3 light = vec3(0.12,0.68,1.0)*lift*(0.26+0.74*blue)
-               + vec3(0.28,0.54,0.74)*sweep*(0.65*metal+0.34*blue);
+    // Let the dark gaps and paper highlights keep their original contrast.
+    vec3 light = vec3(0.065,0.32,0.94)*lift*blue
+               + vec3(0.12,0.44,0.66)*sweep*metal
+               + vec3(0.05,0.21,0.56)*sweep*blue;
+    light *= 1.0-smoothstep(0.55,0.85,ink.r);
     gl_FragColor = vec4(ink+(1.0-ink)*min(light,vec3(1.0)),1.0);
 }

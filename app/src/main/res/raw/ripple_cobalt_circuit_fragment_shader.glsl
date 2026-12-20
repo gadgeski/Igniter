@@ -19,9 +19,11 @@ void main() {
     float cyan = ring(d+offset,radius);
     float red = ring(d-offset,radius);
     float tail = ring(d,radius*0.81);
-    vec3 color = mix(vec3(0.12,0.32,0.98),vec3(0.12,0.94,1.0),cyan);
-    color = mix(color,vec3(1.0,0.19,0.14),red);
-    color = mix(color,vec3(0.83,0.97,1.0),min(red,cyan));
-    float alpha = max(max(0.82*cyan,0.65*red),0.33*tail);
+    // Keep the red misregistration brief and leave a cobalt afterimage.
+    float fringe = red*(1.0-smoothstep(0.12,0.85,u_Time));
+    vec3 color = mix(vec3(0.07,0.20,0.96),vec3(0.12,0.66,1.0),cyan);
+    color = mix(color,vec3(0.94,0.12,0.13),fringe);
+    color = mix(color,vec3(0.42,0.80,1.0),min(fringe,cyan));
+    float alpha = max(max(0.82*cyan,0.48*fringe),0.46*tail);
     gl_FragColor = vec4(color,alpha*(1.0-smoothstep(0.08,1.85,u_Time)));
 }
