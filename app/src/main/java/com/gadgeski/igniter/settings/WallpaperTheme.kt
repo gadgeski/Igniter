@@ -135,11 +135,12 @@ enum class WallpaperTheme(
 
     VIOLET_VENT(
         displayName = "Violet Vent",
+        maskDrawableRes = R.drawable.violet_vent_routes,
         description = "Violet light breaking through diagonal armor, scattered into pixels.",
         backgroundDrawableRes = R.drawable.bg_violet_vent,
         thumbnailDrawableRes = R.drawable.bg_violet_vent_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_cyberpunk_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_geometric_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_violet_vent_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_violet_vent_fragment_shader,
         waveBoostScale = 0.26f,
         minVisibleWaveAmplitude = 0.12f,
         maxWaveAmplitude = 1.20f,
