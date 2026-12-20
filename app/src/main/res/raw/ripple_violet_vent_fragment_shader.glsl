@@ -26,7 +26,10 @@ void main() {
     float right = uv.y<0.475 ? 0.911 : 0.941;
     float echo = max(wave(uv-vec2(0.13-u_Touch.x,u_Touch.y)),
                      wave(uv-vec2(2.0*right-u_Touch.x,u_Touch.y)));
-    float a = head*(0.14+0.7*path.r+0.22*path.g)+echo*(0.055+0.47*path.g);
-    vec3 color = mix(vec3(0.63,0.37,1.0),vec3(0.99,0.93,1.0),path.r);
-    gl_FragColor = vec4(color,min(1.0,a)*panel(uv)*(1.0-smoothstep(1.35,2.0,u_Time)));
+    float direct = head*(0.12+0.70*path.r+0.22*path.g);
+    float reflected = echo*(0.05+0.42*path.g);
+    vec3 crest = mix(vec3(0.66,0.21,1.0),vec3(0.95,0.69,1.0),path.r);
+    vec3 color = mix(vec3(0.44,0.19,0.98),crest,direct/max(0.001,direct+reflected));
+    float alpha = min(1.0,direct+reflected)*panel(uv)*(1.0-smoothstep(1.35,2.0,u_Time));
+    gl_FragColor = vec4(color,alpha);
 }

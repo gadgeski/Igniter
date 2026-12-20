@@ -33,7 +33,11 @@ void main() {
     }
     vec2 tilt = clamp(u_Tilt*0.102,-1.0,1.0);
     float shine = (1.0-smoothstep(0.0,0.17,abs(stripe-0.72-dot(tilt,vec2(0.62,0.46)))))*min(1.0,length(tilt));
-    vec3 light = current*(path.r*vec3(0.94,0.85,1.0)+path.g*vec3(0.5,0.16,0.91));
-    light += (wash+shine)*vec3(0.38,0.22,0.69)*max(0.0,base.b-base.g);
-    gl_FragColor = vec4(base+panel(uv)*light,1.0);
+    // Leave room for the violet core even on the brightest terminals.
+    vec3 glow = current * path.g * vec3(0.31,0.055,0.70);
+    glow += (wash+shine)*vec3(0.29,0.105,0.61)*max(0.0,base.b-base.g);
+    vec3 lit = base + (1.0-base)*glow;
+    vec3 core = max(lit,vec3(0.94,0.68,1.0));
+    lit = mix(lit,core,min(1.0,current*path.r));
+    gl_FragColor = vec4(mix(base,lit,panel(uv)),1.0);
 }
