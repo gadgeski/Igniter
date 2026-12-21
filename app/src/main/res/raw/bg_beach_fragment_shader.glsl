@@ -35,11 +35,15 @@ void main() {
         vec2 delta = (uv-vec2(0.729,0.588))*vec2(1.0,2.21);
         float sun = 1.0-smoothstep(0.0,0.21,length(delta));
         base += (1.0-base)*vec3(0.86,0.49,0.10)*sun*reveal*visibleInk;
-        // One short tracking slip confined to the printed bars.
-        float slip = 1.0-smoothstep(0.0,0.13,abs(t-1.39));
-        if (slip>0.0 && uv.x>0.66 && uv.y>0.178 && uv.y<0.279) {
-            float shift = sin(floor(uv.y*161.0)*8.4)*0.014*slip;
-            base = texture2D(u_Texture,uv+vec2(shift,0.0)).rgb;
+        // Extend the printed red/cyan offset briefly along the two sets of bars.
+        float top = smoothstep(0.63,0.66,uv.x)*step(0.178,uv.y)*step(uv.y,0.279);
+        float lower = smoothstep(0.75,0.78,uv.x)*step(0.451,uv.y)*step(uv.y,0.523);
+        float slip = (top+lower)*(1.0-smoothstep(0.0,0.15,abs(t-1.39-0.09*lower)));
+        if (slip > 0.0) {
+            float shift = sin(floor(uv.y*161.0)*8.4)*0.008*slip;
+            vec2 row = uv+vec2(shift,0.0);
+            vec2 split = vec2(0.0025*slip,0.0);
+            base = vec3(texture2D(u_Texture,row-split).r,texture2D(u_Texture,row+split).gb);
         }
     }
     gl_FragColor = vec4(base,1.0);

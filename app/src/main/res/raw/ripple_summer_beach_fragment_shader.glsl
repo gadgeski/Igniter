@@ -17,13 +17,21 @@ void main() {
     float fade = 1.0-smoothstep(0.08,1.92,u_Time);
     float water = smoothstep(0.596,0.612,uv.y);
     float surface = mix(1.0,water,onSea);
+    float alpha = mix(0.42,0.89,water)*(front+0.52*wake)*fade*surface;
+    if (alpha <= 0.0) {
+        gl_FragColor = vec4(0.0);
+        return;
+    }
     vec3 ink = texture2D(u_Texture,uv).rgb;
     float mask = smoothstep(0.03,0.18,max(ink.r,ink.b));
     float offset = 0.0038*(front-0.6*wake)*water*fade;
-    vec3 bent = texture2D(u_Texture,uv+vec2(0.0,offset)).rgb;
+    // Separate the leading edge only. The amber wake stays together.
+    vec2 refracted = uv+vec2(0.0,offset);
+    vec2 split = vec2(mix(0.004,0.0025,water)*front*fade,0.0);
+    vec3 bent = vec3(texture2D(u_Texture,refracted-split).r,
+                     texture2D(u_Texture,refracted+split).gb);
     vec3 glow = mix(vec3(0.94,0.56,0.64),vec3(1.0,0.78,0.40),water);
     float crest = 1.0-smoothstep(0.0,0.018,abs(age));
-    vec3 color = mix(bent,glow,0.25+0.61*crest);
-    float alpha = mix(0.38,0.89,water)*(front+0.52*wake);
-    gl_FragColor = vec4(color,alpha*fade*surface*mask);
+    vec3 color = mix(bent,glow,0.16+0.62*crest);
+    gl_FragColor = vec4(color,alpha*mask);
 }
