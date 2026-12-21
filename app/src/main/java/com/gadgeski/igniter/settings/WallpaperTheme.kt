@@ -41,7 +41,7 @@ enum class WallpaperTheme(
         backgroundDrawableRes = R.drawable.bg_summer_beach,
         thumbnailDrawableRes = R.drawable.bg_summer_beach_thumb,
         backgroundFragmentShaderRes = R.raw.bg_beach_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_beach_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_summer_beach_fragment_shader,
         waveBoostScale = 0.33f,
         minVisibleWaveAmplitude = 0.18f,
         maxWaveAmplitude = 1.55f,
