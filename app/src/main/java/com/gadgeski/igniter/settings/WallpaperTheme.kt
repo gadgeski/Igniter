@@ -306,11 +306,12 @@ enum class WallpaperTheme(
 
     CHARCOAL_DRIFT(
         displayName = "Charcoal Drift",
-        description = "An ink-wash lake, seen through a signal that keeps breaking apart.",
+        maskDrawableRes = R.drawable.charcoal_routes,
+        description = "Silver light drifts across overlapping charcoal panels.",
         backgroundDrawableRes = R.drawable.bg_charcoal_drift,
         thumbnailDrawableRes = R.drawable.bg_charcoal_drift_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_splashing_ink_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_splashing_ink_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_charcoal_drift_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_charcoal_drift_fragment_shader,
         waveBoostScale = 0.30f,
         minVisibleWaveAmplitude = 0.15f,
         maxWaveAmplitude = 1.35f,
