@@ -349,11 +349,12 @@ enum class WallpaperTheme(
 
     EMPTY_ARENA(
         displayName = "Empty Arena",
-        description = "A dark venue with its screens still misfiring.",
+        maskDrawableRes = R.drawable.arena_routes,
+        description = "Silver signals sweep through an indigo arena.",
         backgroundDrawableRes = R.drawable.bg_empty_arena,
         thumbnailDrawableRes = R.drawable.bg_empty_arena_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_cyberpunk_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_bulkhead_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_empty_arena_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_empty_arena_fragment_shader,
         waveBoostScale = 0.20f,
         minVisibleWaveAmplitude = 0.09f,
         maxWaveAmplitude = 0.95f,
