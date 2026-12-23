@@ -107,11 +107,11 @@ enum class WallpaperTheme(
 
     SPLASHING_INK(
         displayName = "Splashing Ink",
-        description = "A spilled bottle of ink, still holding the sunset it was written in.",
+        description = "Coral and violet ink arc across a dark plum canvas.",
         backgroundDrawableRes = R.drawable.bg_splashing_ink,
         thumbnailDrawableRes = R.drawable.bg_splashing_ink_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_splashing_ink_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_flower_storm_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_ink_arc_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_ink_arc_fragment_shader,
         waveBoostScale = 0.35f,
         minVisibleWaveAmplitude = 0.16f,
         maxWaveAmplitude = 1.45f,
