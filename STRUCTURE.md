@@ -39,6 +39,7 @@ Igniter/
 │       │   │                       └── Type.kt
 │       │   └── res
 │       │       ├── drawable
+│       │       │   ├── arena_routes.png
 │       │       │   ├── bg_abyss_tide.webp
 │       │       │   ├── bg_abyss_tide_thumb.webp
 │       │       │   ├── bg_amber_iris.webp
@@ -91,8 +92,14 @@ Igniter/
 │       │       │   ├── bg_viridian_line_thumb.webp
 │       │       │   ├── bg_void_hull.webp
 │       │       │   ├── bg_void_hull_thumb.webp
+│       │       │   ├── bulkhead_routes.png
+│       │       │   ├── charcoal_routes.png
+│       │       │   ├── cyberpunk_routes.png
 │       │       │   ├── ic_launcher_background.xml
-│       │       │   └── ic_launcher_foreground.xml
+│       │       │   ├── ic_launcher_foreground.xml
+│       │       │   ├── ignition_traces.png
+│       │       │   ├── magenta_cells.png
+│       │       │   └── violet_vent_routes.png
 │       │       ├── mipmap-anydpi
 │       │       ├── mipmap-anydpi-v26
 │       │       │   ├── ic_launcher.xml
@@ -124,24 +131,52 @@ Igniter/
 │       │       │   └── ic_launcher_round.webp
 │       │       ├── raw
 │       │       │   ├── background_vertex_shader.glsl
+│       │       │   ├── bg_aurora_fragment_shader.glsl
 │       │       │   ├── bg_beach_fragment_shader.glsl
 │       │       │   ├── bg_bulkhead_fragment_shader.glsl
+│       │       │   ├── bg_charcoal_drift_fragment_shader.glsl
+│       │       │   ├── bg_cobalt_circuit_fragment_shader.glsl
+│       │       │   ├── bg_crimson_window_fragment_shader.glsl
+│       │       │   ├── bg_cyberpunk_bus_fragment_shader.glsl
 │       │       │   ├── bg_cyberpunk_fragment_shader.glsl
+│       │       │   ├── bg_ember_line_fragment_shader.glsl
+│       │       │   ├── bg_empty_arena_fragment_shader.glsl
 │       │       │   ├── bg_flower_storm_fragment_shader.glsl
-│       │       │   ├── bg_haze_fragment_shader.glsl
-│       │       │   ├── bg_large_paint_fragment_shader.glsl
+│       │       │   ├── bg_fog_fragment_shader.glsl
+│       │       │   ├── bg_ignition_line_fragment_shader.glsl
+│       │       │   ├── bg_ink_arc_fragment_shader.glsl
+│       │       │   ├── bg_ink_burst_fragment_shader.glsl
+│       │       │   ├── bg_jade_conduit_fragment_shader.glsl
+│       │       │   ├── bg_magenta_core_fragment_shader.glsl
+│       │       │   ├── bg_night_ascent_fragment_shader.glsl
 │       │       │   ├── bg_splashing_ink_fragment_shader.glsl
 │       │       │   ├── bg_sunlight_trees_fragment_shader.glsl
+│       │       │   ├── bg_violet_vent_fragment_shader.glsl
 │       │       │   ├── bg_void_hull_fragment_shader.glsl
-│       │       │   ├── ripple_beach_fragment_shader.glsl
+│       │       │   ├── bg_window_shadow_fragment_shader.glsl
 │       │       │   ├── ripple_bulkhead_fragment_shader.glsl
-│       │       │   ├── ripple_cyberpunk_fragment_shader.glsl
+│       │       │   ├── ripple_bulkhead_frost_fragment_shader.glsl
+│       │       │   ├── ripple_charcoal_drift_fragment_shader.glsl
+│       │       │   ├── ripple_cobalt_circuit_fragment_shader.glsl
+│       │       │   ├── ripple_crimson_window_fragment_shader.glsl
+│       │       │   ├── ripple_cyberpunk_bus_fragment_shader.glsl
+│       │       │   ├── ripple_ember_line_fragment_shader.glsl
+│       │       │   ├── ripple_empty_arena_fragment_shader.glsl
 │       │       │   ├── ripple_flower_storm_fragment_shader.glsl
-│       │       │   ├── ripple_large_paint_fragment_shader.glsl
+│       │       │   ├── ripple_geometric_fragment_shader.glsl
+│       │       │   ├── ripple_ignition_line_fragment_shader.glsl
+│       │       │   ├── ripple_ink_arc_fragment_shader.glsl
+│       │       │   ├── ripple_ink_burst_fragment_shader.glsl
+│       │       │   ├── ripple_jade_conduit_fragment_shader.glsl
+│       │       │   ├── ripple_magenta_core_fragment_shader.glsl
+│       │       │   ├── ripple_night_ascent_fragment_shader.glsl
 │       │       │   ├── ripple_sparkling_sky_fragment_shader.glsl
 │       │       │   ├── ripple_splashing_ink_fragment_shader.glsl
+│       │       │   ├── ripple_summer_beach_fragment_shader.glsl
 │       │       │   ├── ripple_sunlight_trees_fragment_shader.glsl
+│       │       │   ├── ripple_tactical_fragment_shader.glsl
 │       │       │   ├── ripple_vertex_shader.glsl
+│       │       │   ├── ripple_violet_vent_fragment_shader.glsl
 │       │       │   └── ripple_void_hull_fragment_shader.glsl
 │       │       ├── values
 │       │       │   ├── colors.xml
@@ -169,5 +204,5 @@ Igniter/
 ├── local.properties
 └── settings.gradle.kts
 
-37 directories, 132 files
+37 directories, 167 files
 ```
