@@ -106,8 +106,8 @@ private fun SettingsScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("THEME INDEX", color = colors.onBackground, fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold)
+                    Text("THEME INDEX", color = colors.onBackground,
+                        style = MaterialTheme.typography.headlineSmall)
                 },
                 actions = {
                     TextButton(onClick = onClose) {
@@ -191,8 +191,8 @@ private fun ThemeTile(theme: WallpaperTheme, selected: Boolean, onClick: () -> U
                         .clearAndSetSemantics { })
             }
         }
-        Text(theme.displayName, color = colors.onSurface, fontFamily = FontFamily.Monospace,
-            style = MaterialTheme.typography.labelLarge,
+        Text(theme.displayName, color = colors.onSurface,
+            style = MaterialTheme.typography.titleSmall,
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 8.dp))
     }
 }

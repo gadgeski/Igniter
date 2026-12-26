@@ -1,34 +1,42 @@
 package com.gadgeski.igniter.ui.theme
 
 import androidx.compose.material3.Typography
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.gadgeski.igniter.R
 
 private val materialDefaults = Typography()
 
+private val jersey = FontFamily(Font(R.font.jersey15_regular))
+
+private fun heading(size: Int, height: Int) = materialDefaults.headlineLarge.copy(
+    fontFamily = jersey,
+    fontWeight = FontWeight.Normal,
+    fontSize = size.sp,
+    lineHeight = height.sp,
+    letterSpacing = (size * 0.03f).sp,
+)
+
 val Typography = Typography(
-    // 選択中のテーマ名。長い名前でも折り返しやすい字間にする。
-    headlineLarge = materialDefaults.headlineLarge.copy(
-        fontFamily = FontFamily.Monospace,
-        fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 40.sp,
-        letterSpacing = 0.sp,
-    ),
-    // テーマ一覧の見出し。
+    headlineLarge = heading(42, 46),  // 選択中のテーマ名
+    headlineMedium = heading(32, 36), // IGNITER
+    headlineSmall = heading(28, 32),  // THEME INDEX
+    titleSmall = heading(20, 24),     // 一覧のテーマ名
+    // 主操作の矢印。
     titleLarge = materialDefaults.titleLarge.copy(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Bold,
         letterSpacing = 0.2.sp,
     ),
-    // アプリ名と主操作。
+    // 主操作。
     titleMedium = materialDefaults.titleMedium.copy(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.2.sp,
     ),
-    // フィルター、サムネイル名、補助操作。狭い横幅を考慮して字間は控えめにする。
+    // フィルター、補助操作。狭い横幅を考慮して字間は控えめにする。
     labelLarge = materialDefaults.labelLarge.copy(
         fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Medium,

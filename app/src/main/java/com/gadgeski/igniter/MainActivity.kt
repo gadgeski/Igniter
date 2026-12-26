@@ -35,7 +35,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.gadgeski.igniter.settings.SettingsActivity
@@ -126,8 +125,7 @@ fun MainScreen(
             ) {
                 Text(
                     "IGNITER", Modifier.weight(1f), color = colors.onBackground,
-                    style = type.titleMedium, fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold,
+                    style = type.headlineMedium,
                 )
                 OutlinedButton(
                     onClick = onOpenSettings,
@@ -155,7 +153,7 @@ fun MainScreen(
             Spacer(Modifier.width(44.dp).height(3.dp).background(colors.primary))
             Spacer(Modifier.height(10.dp))
             Text(currentTheme.displayName, color = colors.onBackground,
-                style = type.headlineLarge, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace)
+                style = type.headlineLarge)
             Spacer(Modifier.height(22.dp))
             ThemePreview(currentTheme)
             Spacer(Modifier.height(16.dp))
