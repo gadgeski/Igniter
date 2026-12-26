@@ -194,11 +194,11 @@ enum class WallpaperTheme(
 
     VIRIDIAN_LINE(
         displayName = "Viridian Line",
-        description = "A green lens breaking apart into layers of corrupted data.",
+        description = "Mint light ripples through layers of emerald circuitry.",
         backgroundDrawableRes = R.drawable.bg_viridian_line,
         thumbnailDrawableRes = R.drawable.bg_viridian_line_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_cyberpunk_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_geometric_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_viridian_line_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_viridian_line_fragment_shader,
         waveBoostScale = 0.24f,
         minVisibleWaveAmplitude = 0.11f,
         maxWaveAmplitude = 1.10f,
