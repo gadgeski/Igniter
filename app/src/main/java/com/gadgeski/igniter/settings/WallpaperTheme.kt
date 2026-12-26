@@ -222,11 +222,11 @@ enum class WallpaperTheme(
 
     AMBER_IRIS(
         displayName = "Amber Iris",
-        description = "An amber aperture, holding its light at the core.",
+        description = "A golden reflection sweeps across concentric copper rings.",
         backgroundDrawableRes = R.drawable.bg_amber_iris,
         thumbnailDrawableRes = R.drawable.bg_amber_iris_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_cyberpunk_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_geometric_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_amber_iris_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_amber_iris_fragment_shader,
         waveBoostScale = 0.22f,
         minVisibleWaveAmplitude = 0.10f,
         maxWaveAmplitude = 1.05f,
