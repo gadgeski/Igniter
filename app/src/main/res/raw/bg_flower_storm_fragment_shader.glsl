@@ -1,80 +1,55 @@
-// 背景テクスチャ用 フラグメントシェーダー
-// FLOWER_STORM専用
-// 花びらが舞う雰囲気に上からオレンジ・黄色・マゼンタのグラデーションをふわっと重ねる
 precision mediump float;
-
+varying vec2 v_TexCoord;
 uniform sampler2D u_Texture;
-uniform vec2 u_Tilt;
-uniform float u_Time;
+uniform float u_ShutterTime;
 uniform float u_WaveIntensity;
 uniform float u_WaveProgress;
-uniform float u_EnableWaterMotion;
+uniform vec2 u_Tilt;
 
-varying vec2 v_TexCoord;
+const float T_DECAY_END = 2.2;
 
-const float WAVE_OSCILLATION_COUNT = 1.8;
-const float PI = 3.14159265359;
-const float PARALLAX_SCALE = 0.0030;
-const float WAVE_DISTORTION_SCALE = 0.008;
-const float EDGE_FADE_MARGIN = 0.15;
-
-// グラデーションカラー定義
-const vec3 COLOR_TOP    = vec3(0.95, 0.35, 0.35);
-const vec3 COLOR_MID    = vec3(0.65, 0.55, 0.25);
-const vec3 COLOR_BOTTOM = vec3(0.85, 0.25, 0.25);
-
-// グラデーションの強さ
-const float GRADIENT_INTENSITY = 0.52;
+// A moving grid keeps the cost independent of the number of falling petals.
+vec4 petals(vec2 p, float t, float seed) {
+    vec2 grid = p * vec2(5.0, 4.0) - vec2(0.69, 1.14) * t + seed;
+    vec2 id = floor(grid);
+    float k = fract(dot(id, vec2(0.618, 0.347)) + seed);
+    float phase = 6.283 * k + t * (2.7 + k);
+    vec2 d = fract(grid) - 0.5;
+    d -= vec2(0.21 * sin(phase), 0.58 * (fract(k * 7.3) - 0.5));
+    d.y *= 1.25;
+    vec2 axis = vec2(cos(phase), sin(phase));
+    vec2 q = vec2(dot(d, axis), dot(d, vec2(-axis.y, axis.x)));
+    q.y += 0.014 * cos(phase) - 2.4 * q.x * q.x;
+    q.y *= 1.7 + 2.4 * abs(sin(phase * 1.3));
+    float size = 0.036 + 0.063 * k;
+    float shape = 1.0 - smoothstep(size - 0.009, size + 0.009, length(q));
+    return vec4(mix(vec3(0.88, 0.07, 0.26), vec3(1.0, 0.64, 0.62), k), shape);
+}
 
 void main() {
-    vec2 baseUV = v_TexCoord + vec2(u_Tilt.x, -u_Tilt.y) * PARALLAX_SCALE;
-
-    vec4 bgColor = texture2D(u_Texture, baseUV);
-
-    // --- グラデーション計算 ---
-    // 上端が強く、下に向かって消える
-    float gradientBase = smoothstep(1.0, 0.4, v_TexCoord.y);
-
-    // 上→中→下の3色グラデーション
-    vec3 gradientColor = mix(COLOR_BOTTOM, COLOR_MID, smoothstep(0.0, 0.5, v_TexCoord.y));
-    gradientColor = mix(gradientColor, COLOR_TOP, smoothstep(0.3, 0.0, v_TexCoord.y));
-
-    // 傾きに応じてグラデーションが微妙に変化する
-    float tiltIntensity = clamp(u_Tilt.y / 9.8, 0.0, 1.0);
-    float intensity = gradientBase * (GRADIENT_INTENSITY + 0.15 * tiltIntensity);
-
-    // 背景画像にグラデーションを自然に重ねる
-    vec3 litColor = clamp(bgColor.rgb + gradientColor * intensity, 0.0, 1.0);
-    vec3 blendedColor = mix(bgColor.rgb, litColor, intensity);
-
-    // --- 波の歪み ---
-    if (u_EnableWaterMotion < 0.5) {
-        gl_FragColor = vec4(blendedColor, bgColor.a);
-        return;
+    vec2 uv = v_TexCoord;
+    vec3 base = texture2D(u_Texture, uv).rgb;
+    float pigment = smoothstep(0.08, 0.54, base.r - base.b * 0.7);
+    vec2 tilt = clamp(u_Tilt * 0.102, -1.0, 1.0);
+    float drift = uv.y - 0.19 * uv.x;
+    float shine = min(length(tilt), 1.0) * (1.0 - smoothstep(0.0, 0.15,
+                  abs(drift - 0.41 - dot(tilt, vec2(0.23, 0.28)))));
+    float motion = 1.0 - smoothstep(0.0, 0.16, abs(drift - u_WaveProgress));
+    float light = 0.48 * shine + 0.43 * motion * u_WaveIntensity;
+    float t = u_ShutterTime;
+    if (t >= 0.0 && t < T_DECAY_END) {
+        float fade = smoothstep(0.0, 0.42, t) * (1.0 - smoothstep(1.46, T_DECAY_END, t));
+        float gust = 1.0 - smoothstep(0.06, 0.36, abs(uv.y - 0.34 - 0.25 * t));
+        light += fade * (0.27 + 0.62 * gust);
+        if (gust > 0.0 && uv.y > 0.30) {
+            vec2 p = uv * vec2(1.0, 2.214286);
+            vec4 farPetal = petals(p * 1.46, t, 0.73);
+            vec4 nearPetal = petals(p, t, 0.12);
+            float wind = fade * gust * smoothstep(0.30, 0.40, uv.y);
+            base = mix(base, farPetal.rgb, 0.68 * wind * farPetal.a);
+            base = mix(base, nearPetal.rgb, wind * nearPetal.a);
+        }
     }
-
-    float phase = u_WaveProgress * (PI * 2.0) * WAVE_OSCILLATION_COUNT;
-    float envelope = 1.0 - smoothstep(0.0, 1.0, u_WaveProgress);
-    envelope *= envelope;
-
-    float edgeFade = smoothstep(0.0, EDGE_FADE_MARGIN, v_TexCoord.y)
-                   * smoothstep(0.0, EDGE_FADE_MARGIN, 1.0 - v_TexCoord.y);
-
-    vec2 drift1 = vec2(
-        sin(baseUV.y * 7.0 + phase),
-        cos(baseUV.x * 5.0 + phase * 0.7)
-    );
-    vec2 drift2 = vec2(
-        sin(baseUV.y * 13.0 + phase * 1.3 + 1.5),
-        cos(baseUV.x * 9.0 + phase * 0.5)
-    );
-
-    vec2 waterDistortion = (drift1 * 0.6 + drift2 * 0.4)
-        * WAVE_DISTORTION_SCALE * u_WaveIntensity * envelope * edgeFade;
-
-    vec4 distortedBg = texture2D(u_Texture, baseUV + waterDistortion);
-    vec3 distortedLit = clamp(distortedBg.rgb + gradientColor * intensity, 0.0, 1.0);
-    vec3 finalColor = mix(distortedBg.rgb, distortedLit, intensity);
-
-    gl_FragColor = vec4(finalColor, distortedBg.a);
+    vec3 tint = mix(vec3(1.0, 0.38, 0.57), vec3(1.0, 0.91, 0.39), smoothstep(0.36, 0.64, base.g));
+    gl_FragColor = vec4(base + (1.0 - base) * tint * pigment * min(light, 0.93), 1.0);
 }
