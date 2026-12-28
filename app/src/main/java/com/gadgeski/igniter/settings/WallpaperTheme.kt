@@ -208,11 +208,11 @@ enum class WallpaperTheme(
 
     IRIS_CORE(
         displayName = "Iris Core",
-        description = "A monochrome interface ring, cut and offset mid-signal.",
+        description = "Red and cyan dials turn around a fixed reticle.",
         backgroundDrawableRes = R.drawable.bg_iris_core,
         thumbnailDrawableRes = R.drawable.bg_iris_core_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_void_hull_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_tactical_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_iris_core_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_iris_core_fragment_shader,
         waveBoostScale = 0.22f,
         minVisibleWaveAmplitude = 0.10f,
         maxWaveAmplitude = 1.05f,
