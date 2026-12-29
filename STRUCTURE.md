@@ -15,6 +15,10 @@ Igniter/
 │       │                   └── ExampleInstrumentedTest.kt
 │       ├── main
 │       │   ├── AndroidManifest.xml
+│       │   ├── assets
+│       │   │   └── licenses
+│       │   │       └── jersey15
+│       │   │           └── OFL.txt
 │       │   ├── ic_launcher-playstore.png
 │       │   ├── java
 │       │   │   └── com
@@ -100,6 +104,10 @@ Igniter/
 │       │       │   ├── ignition_traces.png
 │       │       │   ├── magenta_cells.png
 │       │       │   └── violet_vent_routes.png
+│       │       ├── drawable-nodpi
+│       │       │   └── ic_launcher_glitch_background.webp
+│       │       ├── font
+│       │       │   └── jersey15_regular.ttf
 │       │       ├── mipmap-anydpi
 │       │       ├── mipmap-anydpi-v26
 │       │       │   ├── ic_launcher.xml
@@ -131,6 +139,7 @@ Igniter/
 │       │       │   └── ic_launcher_round.webp
 │       │       ├── raw
 │       │       │   ├── background_vertex_shader.glsl
+│       │       │   ├── bg_amber_iris_fragment_shader.glsl
 │       │       │   ├── bg_aurora_fragment_shader.glsl
 │       │       │   ├── bg_beach_fragment_shader.glsl
 │       │       │   ├── bg_bulkhead_fragment_shader.glsl
@@ -146,14 +155,17 @@ Igniter/
 │       │       │   ├── bg_ignition_line_fragment_shader.glsl
 │       │       │   ├── bg_ink_arc_fragment_shader.glsl
 │       │       │   ├── bg_ink_burst_fragment_shader.glsl
+│       │       │   ├── bg_iris_core_fragment_shader.glsl
 │       │       │   ├── bg_jade_conduit_fragment_shader.glsl
 │       │       │   ├── bg_magenta_core_fragment_shader.glsl
 │       │       │   ├── bg_night_ascent_fragment_shader.glsl
 │       │       │   ├── bg_splashing_ink_fragment_shader.glsl
 │       │       │   ├── bg_sunlight_trees_fragment_shader.glsl
 │       │       │   ├── bg_violet_vent_fragment_shader.glsl
+│       │       │   ├── bg_viridian_line_fragment_shader.glsl
 │       │       │   ├── bg_void_hull_fragment_shader.glsl
 │       │       │   ├── bg_window_shadow_fragment_shader.glsl
+│       │       │   ├── ripple_amber_iris_fragment_shader.glsl
 │       │       │   ├── ripple_bulkhead_fragment_shader.glsl
 │       │       │   ├── ripple_bulkhead_frost_fragment_shader.glsl
 │       │       │   ├── ripple_charcoal_drift_fragment_shader.glsl
@@ -167,9 +179,11 @@ Igniter/
 │       │       │   ├── ripple_ignition_line_fragment_shader.glsl
 │       │       │   ├── ripple_ink_arc_fragment_shader.glsl
 │       │       │   ├── ripple_ink_burst_fragment_shader.glsl
+│       │       │   ├── ripple_iris_core_fragment_shader.glsl
 │       │       │   ├── ripple_jade_conduit_fragment_shader.glsl
 │       │       │   ├── ripple_magenta_core_fragment_shader.glsl
 │       │       │   ├── ripple_night_ascent_fragment_shader.glsl
+│       │       │   ├── ripple_petal_burst_fragment_shader.glsl
 │       │       │   ├── ripple_sparkling_sky_fragment_shader.glsl
 │       │       │   ├── ripple_splashing_ink_fragment_shader.glsl
 │       │       │   ├── ripple_summer_beach_fragment_shader.glsl
@@ -177,6 +191,7 @@ Igniter/
 │       │       │   ├── ripple_tactical_fragment_shader.glsl
 │       │       │   ├── ripple_vertex_shader.glsl
 │       │       │   ├── ripple_violet_vent_fragment_shader.glsl
+│       │       │   ├── ripple_viridian_line_fragment_shader.glsl
 │       │       │   └── ripple_void_hull_fragment_shader.glsl
 │       │       ├── values
 │       │       │   ├── colors.xml
@@ -204,5 +219,5 @@ Igniter/
 ├── local.properties
 └── settings.gradle.kts
 
-37 directories, 167 files
+42 directories, 177 files
 ```
