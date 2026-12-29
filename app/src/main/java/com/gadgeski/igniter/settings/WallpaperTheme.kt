@@ -379,11 +379,11 @@ enum class WallpaperTheme(
 
     MORNING_ROOM(
         displayName = "Morning Room",
-        description = "A sunlit room, seen through a feed that keeps losing signal.",
+        description = "Morning light slips across the wall, tracing the shadows of leaves.",
         backgroundDrawableRes = R.drawable.bg_morning_room,
         thumbnailDrawableRes = R.drawable.bg_morning_room_thumb,
         backgroundFragmentShaderRes = R.raw.bg_window_shadow_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_sunlight_trees_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_morning_room_fragment_shader,
         waveBoostScale = 0.24f,
         minVisibleWaveAmplitude = 0.11f,
         maxWaveAmplitude = 1.10f,
