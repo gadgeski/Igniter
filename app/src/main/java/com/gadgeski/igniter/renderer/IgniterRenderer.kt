@@ -34,6 +34,8 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
 
         // bg_bulkhead_fragment_shader.glsl の T_DECAY_END と一致させる
         private const val SHUTTER_DURATION_SEC = 2.2f
+        private const val CONNECT_MS = 3_000L
+        private const val DISCONNECT_MS = 850L
         private const val SHUTTER_IDLE = -1f
     }
 
@@ -47,6 +49,13 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
     private var bgUvLoc = -1
     private var bgTextureLoc = -1
     private var bgResolutionLoc = -1
+    private var uPowerLocation = -1
+    private var powerStartMs = -1L
+    private var powerConnected = false
+    private val powerDurationMs get() = if (powerConnected) CONNECT_MS else DISCONNECT_MS
+    val isPowerEffectActive: Boolean
+        get() = powerStartMs >= 0L && SystemClock.elapsedRealtime() - powerStartMs < powerDurationMs
+
     private var uShutterTimeLocation = -1
 
     // --- 波紋シェーダー location キャッシュ ---
@@ -235,6 +244,20 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
             GLES20.glUniform2f(bgResolutionLoc, screenWidth, screenHeight)
         }
 
+        if (uPowerLocation >= 0) {
+            val duration = powerDurationMs
+            val elapsed = SystemClock.elapsedRealtime() - powerStartMs
+            if (elapsed >= duration) powerStartMs = -1L
+            // Always draw a neutral frame before returning to static hold.
+            if (powerStartMs >= 0L) {
+                GLES20.glUniform2f(
+                    uPowerLocation, elapsed.toFloat() / duration, if (powerConnected) 1f else -1f
+                )
+            } else {
+                GLES20.glUniform2f(uPowerLocation, 0f, 0f)
+            }
+        }
+
         if (uShutterTimeLocation >= 0) {
             GLES20.glUniform1f(uShutterTimeLocation, currentShutterTime())
         }
@@ -323,6 +346,7 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         bgUvLoc = GLES20.glGetAttribLocation(backgroundProgram, "a_TexCoord")
         bgTextureLoc = GLES20.glGetUniformLocation(backgroundProgram, "u_Texture")
         bgResolutionLoc = GLES20.glGetUniformLocation(backgroundProgram, "u_Resolution")
+        uPowerLocation = GLES20.glGetUniformLocation(backgroundProgram, "u_Power")
         // u_ShutterTime を宣言しているシェーダーだけがシャッター対応テーマになる
         uShutterTimeLocation = GLES20.glGetUniformLocation(backgroundProgram, "u_ShutterTime")
 
@@ -375,9 +399,17 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         isWaterPulseActive = true
     }
 
-    /** 現在のテーマがシャッター非対応なら何もしない。 */
+    /** A new power transition supersedes any dial movement already in progress. */
+    fun startPowerEffect(connected: Boolean): Boolean {
+        if (uPowerLocation < 0) return false
+        shutterStartMs = -1L
+        powerConnected = connected
+        powerStartMs = SystemClock.elapsedRealtime()
+        return true
+    }
+
     fun startShutter() {
-        if (uShutterTimeLocation < 0) return
+        if (uShutterTimeLocation < 0 || isPowerEffectActive) return
         shutterStartMs = SystemClock.elapsedRealtime()
     }
 
@@ -404,7 +436,7 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         uTimeLocation >= 0 ||
                 isRippleActive ||
                 isWaterPulseActive ||
-                shutterStartMs >= 0L
+                powerStartMs >= 0L || shutterStartMs >= 0L
 
     fun updateTilt(x: Float, y: Float) {
         tiltX = x
@@ -445,6 +477,8 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         bgUvLoc = -1
         bgTextureLoc = -1
         bgResolutionLoc = -1
+        uPowerLocation = -1
+        powerStartMs = -1L
         uShutterTimeLocation = -1
         shutterStartMs = -1L
 

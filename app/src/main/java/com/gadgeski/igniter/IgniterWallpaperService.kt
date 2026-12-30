@@ -68,7 +68,7 @@ class IgniterWallpaperService : WallpaperService() {
 
         // 解錠直後にアプリへ遷移した場合など、壁紙が見えないまま古い要求が残って
         // 後でホームに戻った瞬間に誤発火しないよう、要求に寿命を持たせる
-        private const val SHUTTER_REQUEST_TTL_MS = 1_000L
+        private const val EVENT_REQUEST_TTL_MS = 1_000L
 
         // 静止テーマで描画を止めている間に、入力を確認しに行く間隔
         private const val STATIC_HOLD_POLL_MS = DEEP_IDLE_FRAME_MS
@@ -145,10 +145,19 @@ class IgniterWallpaperService : WallpaperService() {
         private var pendingWaveMomentum = 0f
         private var pendingShutterRequestMs = -1L
 
-        private val unlockReceiver = object : BroadcastReceiver() {
+        private var pendingPowerMs = -1L
+        private var pendingConnected = false
+
+        private val eventReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                if (intent?.action == Intent.ACTION_USER_PRESENT) {
-                    requestShutter()
+                when (val action = intent?.action) {
+                    Intent.ACTION_USER_PRESENT -> requestShutter()
+                    Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED -> {
+                        synchronized(pendingStateLock) {
+                            pendingPowerMs = SystemClock.elapsedRealtime()
+                            pendingConnected = action == Intent.ACTION_POWER_CONNECTED
+                        }
+                    }
                 }
             }
         }
@@ -202,15 +211,15 @@ class IgniterWallpaperService : WallpaperService() {
             sensorManager = getSystemService(SENSOR_SERVICE) as? SensorManager
             accelerometer = sensorManager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 
-            // プレビューは解錠と無関係なので、表示のたびに再生する（onVisibilityChanged 側）
-            if (!isPreview) {
-                ContextCompat.registerReceiver(
-                    applicationContext,
-                    unlockReceiver,
-                    IntentFilter(Intent.ACTION_USER_PRESENT),
-                    ContextCompat.RECEIVER_NOT_EXPORTED
-                )
+            // Preview can react to power changes too, but simulates unlock on visibility.
+            val events = IntentFilter().apply {
+                if (!isPreview) addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_POWER_CONNECTED)
+                addAction(Intent.ACTION_POWER_DISCONNECTED)
             }
+            ContextCompat.registerReceiver(
+                applicationContext, eventReceiver, events, ContextCompat.RECEIVER_NOT_EXPORTED
+            )
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder?) {
@@ -326,9 +335,7 @@ class IgniterWallpaperService : WallpaperService() {
             prefs.unregisterOnSharedPreferenceChangeListener(prefsListener)
             sensorManager?.unregisterListener(this)
 
-            if (!isPreview) {
-                applicationContext.unregisterReceiver(unlockReceiver)
-            }
+            applicationContext.unregisterReceiver(eventReceiver)
 
             stopDrawingLoop()
             surfaceReady = false
@@ -455,7 +462,7 @@ class IgniterWallpaperService : WallpaperService() {
             val quietMs = nowMs - lastInteractionMs
 
             return when {
-                quietMs <= ACTIVE_MODE_KEEP_MS -> ACTIVE_FRAME_MS
+                renderer.isPowerEffectActive || quietMs <= ACTIVE_MODE_KEEP_MS -> ACTIVE_FRAME_MS
                 quietMs <= IDLE_MODE_KEEP_MS -> IDLE_FRAME_MS
                 else -> DEEP_IDLE_FRAME_MS
             }
@@ -498,8 +505,13 @@ class IgniterWallpaperService : WallpaperService() {
             var localTouchY = 0f
             var localWaveMomentum = 0f
             var localShutterRequestMs = -1L
+            val powerMs: Long
+            val connected: Boolean
 
             synchronized(pendingStateLock) {
+                powerMs = pendingPowerMs
+                connected = pendingConnected
+                pendingPowerMs = -1L
                 if (pendingShutterRequestMs >= 0L) {
                     localShutterRequestMs = pendingShutterRequestMs
                     pendingShutterRequestMs = -1L
@@ -526,8 +538,13 @@ class IgniterWallpaperService : WallpaperService() {
                 renderer.addWaveMomentum(localWaveMomentum)
             }
 
-            if (localShutterRequestMs >= 0L &&
-                SystemClock.elapsedRealtime() - localShutterRequestMs <= SHUTTER_REQUEST_TTL_MS
+            val now = SystemClock.elapsedRealtime()
+            if (powerMs >= 0L && now - powerMs <= EVENT_REQUEST_TTL_MS &&
+                renderer.startPowerEffect(connected)
+            ) {
+                lastInteractionMs = now
+            } else if (localShutterRequestMs >= 0L &&
+                now - localShutterRequestMs <= EVENT_REQUEST_TTL_MS
             ) {
                 renderer.startShutter()
             }
@@ -572,6 +589,7 @@ class IgniterWallpaperService : WallpaperService() {
                 hasPendingTouch = false
                 pendingWaveMomentum = 0f
                 pendingShutterRequestMs = -1L
+                pendingPowerMs = -1L
             }
         }
     }
