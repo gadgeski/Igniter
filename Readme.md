@@ -1,89 +1,59 @@
 # Igniter ⚡️
 
-_A GPU-driven cyberpunk live wallpaper for Android — 25 themes, rendered live in GLSL._
+**タッチ、傾き、ロック解除に反応する Android ライブ壁紙。** 26種類のテーマから、ホーム画面に合う一枚を選べます。
 
-<!-- TODO: 実機で触っている様子（タップ・傾き・解錠シャッター）の GIF をここに置く -->
+| Iris Core | Silent City | Morning Room | Flower Storm |
+| :---: | :---: | :---: | :---: |
+| <img src="app/src/main/res/drawable/bg_iris_core_thumb.webp" width="144" alt="赤とシアンが縁取る同心円"> | <img src="app/src/main/res/drawable/bg_silent_city_thumb.webp" width="144" alt="紫の空を囲む高層ビル"> | <img src="app/src/main/res/drawable/bg_morning_room_thumb.webp" width="144" alt="窓から差す朝日と壁に映る葉影"> | <img src="app/src/main/res/drawable/bg_flower_storm_thumb.webp" width="144" alt="暗い枝の間を舞うピンクの花びら"> |
 
-## Overview
+上の画像はテーマ一覧で使っている静止画です。壁紙を表示すると、OpenGL ES 2.0 と GLSL が端末の動きや操作に合わせて光や影を描きます。
 
-**Igniter** は、OpenGL ES 2.0 と GLSL シェーダーだけで描画する Android ライブ壁紙です。
+## 壁紙に設定する
 
-動画をループ再生するのではなく、毎フレームを GPU で描き直しています。そのため、指先のタップ、端末の傾き、画面ロックの解除といった「その瞬間の状態」に反応できます。
+1. Igniter を開き、**Choose theme** をタップします。初期テーマは **Cyberpunk** です。
+2. **THEME INDEX** でテーマをタップすると、その場で選択が保存されます。**DONE** で戻り、**CURRENT THEME** で選んだ絵柄を確認します。
+3. **Set wallpaper** で Android のプレビューを開き、壁紙を適用します。壁紙の一覧が開いた場合は **Igniter** を選んでください。
 
-コンセプトは **"Heavy, dark, and precise — not noisy."**
-普段はアイコンの邪魔をしない暗く静かな背景として一歩引き、解錠などの一瞬だけ主役になる壁紙を目指しています。
+一度適用した後は、アプリで別のテーマを選ぶだけで壁紙が切り替わります。
 
-## Features
+## 演出を試す
 
-- **25 Themes:** 隔壁、回路、廃墟の摩天楼、夜の街など、彩度帯と光り方の異なるテーマを収録。設定画面からその場で切り替えられ、サービスの再起動は不要です。
+- **画面に触れる**　タップやスワイプのたびに、最後に触れた位置からテーマごとに色や形の違う波紋が広がります。
+- **端末を傾ける**　絵柄に合わせて背景の位置や光の反射が変わります。端末を大きく動かすと、短いうねりや光の変化も楽しめます。
+- **ロックを解除する**　Silent City では角ばった影がビルの外壁を上り、屋上で消えます。Morning Room では葉の影を残したまま、窓からの光が壁を横切ります。対応テーマでは Android の壁紙プレビューを開いたときにも演出が再生されます。
+- **電源をつなぐ・外す**　Iris Core 専用の演出です。壁紙を表示したまま電源をつなぐと、リングが回転してシアンの光が外へ広がります。外すと赤い光が中心へ引き戻されます。
 
-- **Unlock Shutter:** 画面ロックを解除した瞬間、壁紙そのものが斜めに割れて冷たい光が漏れ出し、再び閉じる約2秒のシーケンスを再生します（BULKHEAD_FROST）。
+壁紙が見えない間は描画ループとセンサーを停止します。表示中も動きが落ち着くと描画頻度を下げ、静止できるテーマでは最後の一枚を保持します。
 
-- **Heat Haze:** 霞んだ空の明るく暖かい部分だけを抽出し、陽炎のように揺らします。手前の鉄骨や焼き込まれたグリッチ枠は動かしません（CYBERPUNK）。
+## テーマ一覧
 
-- **Touch Ripples:** タップ・スワイプに合わせて SDF ベースの波紋とグリッドが広がります。波紋の色と形はテーマの光の温度に合わせて変わります。
+**All** で全26テーマを表示できます。色で探すときは次の6つのフィルターを使います。
 
-- **Tilt Parallax & Motion:** 加速度センサーをローパスフィルタで平滑化し、背景を傾きに追従させます。端末を大きく動かすと、テーマに応じてうねりやグリッチが走ります。
+| フィルター | テーマ |
+| --- | --- |
+| Amber | Ember Line、Amber Iris、Morning Room、Splashing Ink |
+| Cyan / Blue | Ignition Line、Cobalt Circuit、Bulkhead Frost、Abyss Tide |
+| Violet | Silent City、Summer Beach、Large Paint、Violet Vent、Magenta Core、Flower Storm、Empty Arena |
+| Green | Sunlight Trees、Viridian Line、Jade Conduit |
+| Mono | Sparkling Sky、Iris Core、Void Hull、Ash Circuit、Night Ascent、Charcoal Drift |
+| Rose | Cyberpunk、Crimson Window |
 
-- **Battery First:** 非表示時は描画ループとセンサーを完全に停止。表示中も操作がなければ 60 → 30 → 15fps と段階的にフレームレートを落とします。
+## ビルドと実機確認
 
-## Tech Stack
+Android 11（API 30）以上で、ライブ壁紙と OpenGL ES 2.0 に対応した端末が対象です。傾きの演出には加速度センサーを使います。
 
-- **Language:** Kotlin
-- **Graphics API:** OpenGL ES 2.0 / GLSL（EGL14 を手動管理）
-- **Settings UI:** Jetpack Compose (Material3)
-- **Concurrency:** Kotlin Coroutines
-- **Dependency Injection:** Dagger Hilt
-- **Assets:** WebP（全テーマに一覧用の専用サムネイルを用意）
+Android Studio でリポジトリのルートを開き、Android SDK Platform 35 を用意して Gradle を同期します。実機を選んで `app` を実行すると、上の手順で壁紙を試せます。
 
-## Architecture Highlights
+コマンドラインでデバッグ APK を作成し、ローカルのユニットテストを実行する場合は、ルートで次を実行します。
 
-### 1. Single-Thread EGL Lifecycle
+```sh
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+```
 
-`WallpaperService.Engine` は `GLSurfaceView` を持てないため、EGL14 のコンテキストとサーフェスを自前で管理しています。`newSingleThreadExecutor` に束縛した `CoroutineScope` に GL 処理をすべて集約し、プレビューから本番適用への移行やテーマ切り替えでもコンテキストを失わない構成にしています。タッチ・センサー・解錠イベントは一度 pending 状態に積み、GL スレッド側で反映します。
+Windows では `gradlew.bat` を使います。APK の出力先は `app/build/outputs/apk/debug/app-debug.apk` です。シェーダーは実行時にコンパイルされるため、描画は実機で確認してください。
 
-### 2. Theme = Texture × Shaders × Motion Profile
+## 開発資料
 
-各テーマは「背景テクスチャ」「背景シェーダー」「波紋シェーダー」「モーションのパラメータ」の組み合わせとして enum に定義しています。シェーダーはテーマ間で共有でき、絵に合わせて作り込んだものは専用として切り出しています。
-
-### 3. Opt-in Uniforms
-
-Renderer は、シェーダーが宣言している uniform だけを更新します。解錠シャッターも `u_ShutterTime` を宣言したシェーダーでだけ有効になるため、機能を足してもテーマ定義にフラグを増やす必要がありません。
-
-### 4. Adaptive Frame Rate
-
-最終操作からの経過時間で 60 / 30 / 15fps を切り替えます。シャッターのような一過性の演出の間だけ 60fps を維持し、終われば静かに落ちていきます。
-
-## Development Notes
-
-実機で使いながら見つけた問題と、その解決です。
-
-### 揺らすと画像の端が伸びる
-
-パララックスや揺らぎの演出では、テクスチャを読む位置（UV）をずらします。そのままでは画面の端で画像の外側を読みに行き、端のピクセルが引き伸ばされて見えていました。
-
-- シェーダー側では、画像の内側 3.5%（`UV_MARGIN`）だけを使ってサンプリングし、ずらしても余白の範囲に収まるようにしました。
-- 素材側では、流通している壁紙アプリの画像サイズを参考に 1400×3100 を基準とし、端に重要な要素を置かない構図で作るようにしました。
-
-### テーマが増えて設定画面が引っかかる
-
-この対策で素材を作りやすくなり、テーマの数が増えました。すると今度は、設定画面を開いたときにスクロールが引っかかるようになりました。一覧の小さなセルのために、毎回フルサイズの壁紙をデコードしていたのが原因です。
-
-- 全テーマに 298×660 の一覧専用サムネイルを用意しました。
-- デコード後のサイズは 1 枚あたり約 17MB から約 0.8MB になり、およそ 22 分の 1 です（ARGB 4 バイト/ピクセルでの計算値）。
-
-## Getting Started
-
-### Prerequisites
-
-- Android Studio (Latest Version)
-- Android 11 (API 30) or higher
-- OpenGL ES 2.0 support
-
-### Build & Install
-
-1. Clone this repository.
-2. Open the project in Android Studio.
-3. Sync project with Gradle files.
-4. Run the app on a physical device (live wallpapers and sensors are unreliable on emulators).
-5. Tap **Set Wallpaper** in the app, or choose **Igniter** from your device's wallpaper settings.
+- [プロジェクト構成とテーマ別のシェーダー対応表](STRUCTURE.md)
+- [開発ガイドと変更時のチェック項目](AGENTS.md)
+- 見出しとテーマ名に使用している Jersey 15 の [SIL Open Font License 1.1](app/src/main/assets/licenses/jersey15/OFL.txt)
