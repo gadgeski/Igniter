@@ -94,10 +94,10 @@ class EglHelper {
      * 描画済みフレームを画面に表示する（ダブルバッファのスワップ）。
      * @return スワップ成功なら true
      */
-    fun swapBuffers(): Boolean {
-        if (eglDisplay == EGL14.EGL_NO_DISPLAY || eglSurface == EGL14.EGL_NO_SURFACE) return false
-        return EGL14.eglSwapBuffers(eglDisplay, eglSurface)
-    }
+    fun swapBuffers(): Boolean =
+        eglDisplay != EGL14.EGL_NO_DISPLAY &&
+                eglSurface != EGL14.EGL_NO_SURFACE &&
+                EGL14.eglSwapBuffers(eglDisplay, eglSurface)
 
     /**
      * EGLサーフェスのみを破棄する。
