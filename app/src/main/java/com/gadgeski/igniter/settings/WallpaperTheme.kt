@@ -64,6 +64,7 @@ enum class WallpaperTheme(
     ),
 
     SILENT_CITY(
+        maskDrawableRes = R.drawable.silent_city_facades,
         displayName = "Silent City",
         description = "A shadow climbs the towers beneath a halftone violet sky.",
         backgroundDrawableRes = R.drawable.bg_silent_city,
