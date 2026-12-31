@@ -65,11 +65,11 @@ enum class WallpaperTheme(
 
     SILENT_CITY(
         displayName = "Silent City",
-        description = "A violet sky over a wet street, the city holding its breath.",
+        description = "A shadow climbs the towers beneath a halftone violet sky.",
         backgroundDrawableRes = R.drawable.bg_silent_city,
         thumbnailDrawableRes = R.drawable.bg_silent_city_thumb,
-        backgroundFragmentShaderRes = R.raw.bg_fog_fragment_shader,
-        rippleFragmentShaderRes = R.raw.ripple_flower_storm_fragment_shader,
+        backgroundFragmentShaderRes = R.raw.bg_silent_city_fragment_shader,
+        rippleFragmentShaderRes = R.raw.ripple_silent_city_fragment_shader,
         waveBoostScale = 0.22f,
         minVisibleWaveAmplitude = 0.10f,
         maxWaveAmplitude = 1.00f,
