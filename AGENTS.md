@@ -91,7 +91,7 @@ Igniter は、タッチ・傾き・解錠・電源の接続と切断に反応す
 - **傾き・動き** — 加速度を `ALPHA` で平滑化。急な動きはサービスのしきい値とクールダウンを通し、Renderer のテーマ別設定で強度と再発火を制御する。
 - **解錠** — 通常は `ACTION_USER_PRESENT`、Android の壁紙プレビューでは表示のたびに要求する。`SHUTTER_DURATION_SEC` は2.2秒。対応シェーダーはこの時間内に通常表示へ戻す。
 - **電源** — 通常・プレビューともに `ACTION_POWER_CONNECTED` と `ACTION_POWER_DISCONNECTED` を受信する。現在の対応テーマは Iris Core のみ。接続は `CONNECT_MS`（3秒）、切断は `DISCONNECT_MS`（850ミリ秒）。新しい電源演出は前の電源演出を置き換え、解錠演出を中断する。電源演出中の解錠要求は無視する。非対応テーマでは通常の解錠処理を維持する。
-- 解錠・電源の未処理要求には `EVENT_REQUEST_TTL_MS`（1秒）を適用する。古い要求をホーム復帰時に再生しない。演出時間の計測は `SystemClock.elapsedRealtime()` に揃える。
+- 実際の解錠は受信から200ミリ秒待ち、2.5秒以内に描画できた場合に1回だけ開始する。プレビューは待ち時間なし。プレビュー・電源の未処理要求は1秒で失効する。古い要求をホーム復帰時に再生しない。演出時間の計測は `SystemClock.elapsedRealtime()` に揃える。
 
 ## 4. 省電力とライフサイクル
 
@@ -100,7 +100,7 @@ Igniter は、タッチ・傾き・解錠・電源の接続と切断に反応す
 - `onSurfaceCreated` で EGL と描画状態を初期化する。プログラムの作成・テクスチャ読み込み・location 取得は `setTheme()` に集約し、切り替え前に `release()` する。`onDrawFrame` ではオブジェクト生成、画像デコード、コンパイルを行わない。
 - 表示中は `redrawRequested`、入力変化、`needsContinuousFrames()` のいずれかがあるときだけ描画する。継続条件は有効な背景の `u_Time`、波紋、センサーのパルス、解錠、電源演出。解錠や電源の演出に背景の `u_Time` を流用しない。
 - 描画時は `swapBuffers()` と経過時間を考慮した `delay` で約60→30→15fpsに切り替える。直近の操作から2.2秒までは ACTIVE、8秒までは IDLE、その後は DEEP_IDLE。操作・演出開始時は `lastInteractionMs` を更新し、電源演出中も ACTIVE を維持する。静止時の `STATIC_HOLD` は入力を約66ミリ秒ごとに確認し、描画とスワップを省く。終了時は通常の絵を最後に1回描く。
-- `onVisibilityChanged(false)` でセンサーと描画ループを停止する。`onSurfaceDestroyed` で保留入力を消去し、GL スレッドで Renderer を解放してから EGL サーフェスを破棄する。Engine 終了時はリスナーと受信登録、EGL 全体、CoroutineScope、Executor も解放する。
+- `onVisibilityChanged(false)` でセンサーと描画ループを停止する。`onSurfaceDestroyed` では未再生のシャッター要求だけを同じ Engine 内で期限まで残し、ほかの保留入力を消去する。実際の解錠要求は画面消灯時にも破棄する。GL スレッドで Renderer を解放してから EGL サーフェスを破棄する。Engine 終了時はリスナーと受信登録、EGL 全体、CoroutineScope、Executor も解放する。
 - 解放時はテクスチャ・プログラム ID を 0、uniform・attribute location を −1 に戻す。新しい演出状態もリセットする。速度・寸法・色・時間は名前付き定数にし、null を安全に扱い、コメントには設計理由を書く。
 
 ## 5. 検証とコミット

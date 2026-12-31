@@ -408,9 +408,10 @@ class IgniterRenderer(private val context: Context) : GLSurfaceView.Renderer {
         return true
     }
 
-    fun startShutter() {
-        if (uShutterTimeLocation < 0 || isPowerEffectActive) return
+    fun startShutter(): Boolean {
+        if (uShutterTimeLocation < 0 || isPowerEffectActive) return false
         shutterStartMs = SystemClock.elapsedRealtime()
+        return true
     }
 
     private fun currentShutterTime(): Float {

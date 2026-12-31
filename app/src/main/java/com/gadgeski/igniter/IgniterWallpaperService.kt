@@ -14,7 +14,6 @@ import android.service.wallpaper.WallpaperService
 import android.util.Log
 import android.view.MotionEvent
 import android.view.SurfaceHolder
-import androidx.core.content.ContextCompat
 import com.gadgeski.igniter.opengl.EglHelper
 import com.gadgeski.igniter.renderer.IgniterRenderer
 import com.gadgeski.igniter.settings.WallpaperTheme
@@ -66,9 +65,7 @@ class IgniterWallpaperService : WallpaperService() {
         // センサー由来の波トリガーを連打しすぎないためのクールダウン
         private const val SENSOR_WAVE_COOLDOWN_MS = 650L
 
-        // 解錠直後にアプリへ遷移した場合など、壁紙が見えないまま古い要求が残って
-        // 後でホームに戻った瞬間に誤発火しないよう、要求に寿命を持たせる
-        private const val EVENT_REQUEST_TTL_MS = 1_000L
+        private const val POWER_REQUEST_TTL_MS = 1_000L
 
         // 静止テーマで描画を止めている間に、入力を確認しに行く間隔
         private const val STATIC_HOLD_POLL_MS = DEEP_IDLE_FRAME_MS
@@ -143,7 +140,7 @@ class IgniterWallpaperService : WallpaperService() {
         private var pendingTouchY = 0f
         private var hasPendingTouch = false
         private var pendingWaveMomentum = 0f
-        private var pendingShutterRequestMs = -1L
+        private val pendingShutter = PendingShutter()
 
         private var pendingPowerMs = -1L
         private var pendingConnected = false
@@ -152,6 +149,7 @@ class IgniterWallpaperService : WallpaperService() {
             override fun onReceive(context: Context?, intent: Intent?) {
                 when (val action = intent?.action) {
                     Intent.ACTION_USER_PRESENT -> requestShutter()
+                    Intent.ACTION_SCREEN_OFF -> cancelPendingShutter("screen off")
                     Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED -> {
                         synchronized(pendingStateLock) {
                             pendingPowerMs = SystemClock.elapsedRealtime()
@@ -213,13 +211,15 @@ class IgniterWallpaperService : WallpaperService() {
 
             // Preview can react to power changes too, but simulates unlock on visibility.
             val events = IntentFilter().apply {
-                if (!isPreview) addAction(Intent.ACTION_USER_PRESENT)
+                if (!isPreview) {
+                    addAction(Intent.ACTION_USER_PRESENT)
+                    addAction(Intent.ACTION_SCREEN_OFF)
+                }
                 addAction(Intent.ACTION_POWER_CONNECTED)
                 addAction(Intent.ACTION_POWER_DISCONNECTED)
             }
-            ContextCompat.registerReceiver(
-                applicationContext, eventReceiver, events, ContextCompat.RECEIVER_NOT_EXPORTED
-            )
+            // OS 専用の保護された通知だけを登録する。送信元を同一 UID に限定しない。
+            applicationContext.registerReceiver(eventReceiver, events)
         }
 
         override fun onSurfaceCreated(holder: SurfaceHolder?) {
@@ -290,7 +290,8 @@ class IgniterWallpaperService : WallpaperService() {
 
             surfaceReady = false
             stopDrawingLoop()
-            clearPendingState()
+            // 同じ Engine で Surface を作り直す間も、未再生の解錠要求は期限まで保持する。
+            clearSurfaceInputs()
 
             runBlocking(glDispatcher) {
                 renderer.release()
@@ -339,7 +340,8 @@ class IgniterWallpaperService : WallpaperService() {
 
             stopDrawingLoop()
             surfaceReady = false
-            clearPendingState()
+            clearSurfaceInputs()
+            cancelPendingShutter("engine destroyed")
 
             runBlocking(glDispatcher) {
                 renderer.release()
@@ -504,7 +506,6 @@ class IgniterWallpaperService : WallpaperService() {
             var localTouchX = 0f
             var localTouchY = 0f
             var localWaveMomentum = 0f
-            var localShutterRequestMs = -1L
             val powerMs: Long
             val connected: Boolean
 
@@ -512,10 +513,6 @@ class IgniterWallpaperService : WallpaperService() {
                 powerMs = pendingPowerMs
                 connected = pendingConnected
                 pendingPowerMs = -1L
-                if (pendingShutterRequestMs >= 0L) {
-                    localShutterRequestMs = pendingShutterRequestMs
-                    pendingShutterRequestMs = -1L
-                }
 
                 if (hasPendingTouch) {
                     localHasTouch = true
@@ -539,26 +536,45 @@ class IgniterWallpaperService : WallpaperService() {
             }
 
             val now = SystemClock.elapsedRealtime()
-            if (powerMs >= 0L && now - powerMs <= EVENT_REQUEST_TTL_MS &&
+            if (powerMs >= 0L && now - powerMs <= POWER_REQUEST_TTL_MS &&
                 renderer.startPowerEffect(connected)
             ) {
                 lastInteractionMs = now
-            } else if (localShutterRequestMs >= 0L &&
-                now - localShutterRequestMs <= EVENT_REQUEST_TTL_MS
-            ) {
-                renderer.startShutter()
+            }
+
+            val shutter = synchronized(pendingStateLock) {
+                pendingShutter.poll(now, renderer.isPowerEffectActive)
+            }
+            when (shutter) {
+                PendingShutter.Result.READY -> {
+                    if (renderer.startShutter()) {
+                        // 起点は受信時刻ではなく、実際に描画を始められるフレーム。
+                        lastInteractionMs = now
+                        Log.d(TAG, "Shutter started")
+                    } else {
+                        Log.d(TAG, "Shutter skipped: unsupported theme")
+                    }
+                }
+                PendingShutter.Result.EXPIRED -> Log.d(TAG, "Shutter expired before drawing")
+                PendingShutter.Result.POWER -> Log.d(TAG, "Shutter skipped: power effect")
+                PendingShutter.Result.NONE -> Unit
             }
 
             return tiltChanged || localHasTouch || localWaveMomentum > 0f
         }
 
         private fun requestShutter() {
-            val nowMs = SystemClock.elapsedRealtime()
+            val preview = isPreview
+            Log.d(TAG, "Shutter requested: preview=$preview visible=$engineVisible surface=$surfaceReady")
             synchronized(pendingStateLock) {
-                pendingShutterRequestMs = nowMs
+                pendingShutter.request(SystemClock.elapsedRealtime(), preview)
             }
-            // シーケンス全体を ACTIVE (60fps) で描くため
-            lastInteractionMs = nowMs
+        }
+
+        private fun cancelPendingShutter(reason: String) {
+            if (synchronized(pendingStateLock) { pendingShutter.cancel() }) {
+                Log.d(TAG, "Shutter cancelled: $reason")
+            }
         }
 
         private fun drawFrame() {
@@ -579,7 +595,7 @@ class IgniterWallpaperService : WallpaperService() {
             lastWaveEmissionMs = 0L
         }
 
-        private fun clearPendingState() {
+        private fun clearSurfaceInputs() {
             pendingTiltX = 0f
             pendingTiltY = 0f
 
@@ -588,9 +604,48 @@ class IgniterWallpaperService : WallpaperService() {
                 pendingTouchY = 0f
                 hasPendingTouch = false
                 pendingWaveMomentum = 0f
-                pendingShutterRequestMs = -1L
                 pendingPowerMs = -1L
             }
         }
+    }
+}
+
+/** Engine ごとに最新の1件を保持し、描画可能なフレームで一度だけ取り出す。 */
+internal class PendingShutter {
+    enum class Result { NONE, READY, EXPIRED, POWER }
+
+    private companion object {
+        // ロック画面の退場中に演出の冒頭が隠れないよう、実際の解錠だけ少し待つ。
+        const val UNLOCK_DELAY_MS = 200L
+        const val UNLOCK_TTL_MS = 2_500L
+        const val PREVIEW_TTL_MS = 1_000L
+    }
+
+    private var requestedAt = -1L
+    private var preview = false
+
+    fun request(now: Long, preview: Boolean) {
+        requestedAt = now
+        this.preview = preview
+    }
+
+    fun cancel(): Boolean {
+        val hadRequest = requestedAt >= 0L
+        requestedAt = -1L
+        return hadRequest
+    }
+
+    fun poll(now: Long, powerActive: Boolean): Result {
+        if (requestedAt < 0L) return Result.NONE
+        val age = now - requestedAt
+        val ttl = if (preview) PREVIEW_TTL_MS else UNLOCK_TTL_MS
+        val result = when {
+            age > ttl -> Result.EXPIRED
+            powerActive -> Result.POWER
+            !preview && age < UNLOCK_DELAY_MS -> return Result.NONE
+            else -> Result.READY
+        }
+        cancel()
+        return result
     }
 }

@@ -104,16 +104,16 @@ Igniter/
 | 解錠 | 通常は `ACTION_USER_PRESENT`、Android のプレビューでは表示時に要求。`u_ShutterTime` の再生枠は2.2秒。 |
 | 電源 | `ACTION_POWER_CONNECTED` / `ACTION_POWER_DISCONNECTED` を通常・プレビューともに受信。Iris Core の `u_Power` は接続3秒、切断850ミリ秒。 |
 
-解錠と電源の未処理要求は1秒で期限切れになります。Iris Core では新しい電源演出が進行中の演出を置き換え、電源演出中の解錠要求は無視されます。
+実際の解錠は通知から200ミリ秒後以降、2.5秒以内に描画できる最初のフレームで開始します。未再生の要求は同じ Engine のサーフェス再作成をまたいで保持し、画面消灯時に取り消します。プレビューは待ち時間なしで、プレビューと電源の未処理要求は1秒で失効します。Iris Core では新しい電源演出が進行中の演出を置き換え、電源演出中の解錠要求は無視されます。
 
 ### 再描画と停止
 
 - 表示中は再描画要求、入力変化、`needsContinuousFrames()` のいずれかで描画します。背景の `u_Time` の有効性はリンク後の location で判定します。波紋、センサー由来のパルス、解錠、電源演出の再生中も描画を続けます。
 - 継続描画の目標は直近の操作から2.2秒まで約60fps、8秒まで約30fps、その後は約15fpsです。電源演出中は約60fpsを維持します。`STATIC_HOLD` では約66ミリ秒ごとに入力を確認し、描画とバッファ交換を省きます。
-- 非表示時はセンサーと描画ループを停止します。サーフェス破棄時には保留入力を消去し、Renderer のリソースを解放してから EGL サーフェスを破棄します。
+- 非表示時はセンサーと描画ループを停止します。サーフェス破棄時にはシャッター以外の保留入力を消去し、Renderer のリソースを解放してから EGL サーフェスを破棄します。
 
 ## 変更後の検証
 
-[ビルド手順](Readme.md#ビルドと実機確認) と [開発ガイド](AGENTS.md) を参照してください。現在の [ユニットテスト](app/src/test/java/com/gadgeski/igniter/ExampleUnitTest.kt) と [端末テスト](app/src/androidTest/java/com/gadgeski/igniter/ExampleInstrumentedTest.kt) はサンプルで、GLSL のコンパイルや見た目は検証しません。
+[ビルド手順](Readme.md#ビルドと実機確認) と [開発ガイド](AGENTS.md) を参照してください。[PendingShutterTest](app/src/test/java/com/gadgeski/igniter/PendingShutterTest.kt) は解錠要求の待ち時間、失効、電源演出との競合を検証します。GLSL のコンパイルや見た目は検証しません。
 
 描画に問題があれば、実機で対象テーマに切り替え、Logcat の `ShaderHelper` でコンパイル・リンク結果、`IgniterRenderer` でテーマとマスクの読み込みを確認します。解錠や電源の演出はプレビューと適用後のホーム画面の両方で試し、終了後の残像とフレームモードも確認します。
