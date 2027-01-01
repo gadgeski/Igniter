@@ -94,7 +94,7 @@ enum class WallpaperTheme(
 
     SUNLIGHT_TREES(
         displayName = "Sunlight Trees",
-        description = "Daylight through leaves, blown out past what the screen can hold.",
+        description = "Amber light cuts through dark leaves in shifting bands of color.",
         backgroundDrawableRes = R.drawable.bg_sunlight_trees,
         thumbnailDrawableRes = R.drawable.bg_sunlight_trees_thumb,
         backgroundFragmentShaderRes = R.raw.bg_sunlight_trees_fragment_shader,

@@ -61,7 +61,7 @@ Igniter/
 | Flower Storm | [bg_flower_storm](app/src/main/res/raw/bg_flower_storm_fragment_shader.glsl) | [ripple_petal_burst](app/src/main/res/raw/ripple_petal_burst_fragment_shader.glsl) | — | ○ |
 | Silent City | [bg_silent_city](app/src/main/res/raw/bg_silent_city_fragment_shader.glsl) | [ripple_silent_city](app/src/main/res/raw/ripple_silent_city_fragment_shader.glsl) | [silent_city_facades](app/src/main/res/drawable/silent_city_facades.webp) | ○ |
 | Sparkling Sky | [bg_aurora](app/src/main/res/raw/bg_aurora_fragment_shader.glsl) | [ripple_sparkling_sky](app/src/main/res/raw/ripple_sparkling_sky_fragment_shader.glsl) | — | — |
-| Sunlight Trees | [bg_sunlight_trees](app/src/main/res/raw/bg_sunlight_trees_fragment_shader.glsl) | [ripple_sunlight_trees](app/src/main/res/raw/ripple_sunlight_trees_fragment_shader.glsl) | — | — |
+| Sunlight Trees | [bg_sunlight_trees](app/src/main/res/raw/bg_sunlight_trees_fragment_shader.glsl) | [ripple_sunlight_trees](app/src/main/res/raw/ripple_sunlight_trees_fragment_shader.glsl) | — | ○ |
 | Splashing Ink | [bg_ink_arc](app/src/main/res/raw/bg_ink_arc_fragment_shader.glsl) | [ripple_ink_arc](app/src/main/res/raw/ripple_ink_arc_fragment_shader.glsl) | — | ○ |
 | Large Paint | [bg_ink_burst](app/src/main/res/raw/bg_ink_burst_fragment_shader.glsl) | [ripple_ink_burst](app/src/main/res/raw/ripple_ink_burst_fragment_shader.glsl) | — | ○ |
 | Violet Vent | [bg_violet_vent](app/src/main/res/raw/bg_violet_vent_fragment_shader.glsl) | [ripple_violet_vent](app/src/main/res/raw/ripple_violet_vent_fragment_shader.glsl) | [violet_vent_routes](app/src/main/res/drawable/violet_vent_routes.png) | ○ |

@@ -1,60 +1,41 @@
-// Sunlight Trees 向け 波紋エフェクト用 フラグメントシェーダー
-// 木漏れ日をイメージした黄色・イエロー系の波紋
+// Sunlight Trees — a sunlit ring interrupted by short bands of split light.
 precision mediump float;
 
-uniform vec2  u_Touch;
+uniform vec2 u_Touch;
 uniform float u_Time;
-uniform vec2  u_Resolution;
-
+uniform vec2 u_Resolution;
 varying vec2 v_TexCoord;
 
-const float RIPPLE_SPEED    = 0.48;
-const float RIPPLE_WIDTH    = 0.025;
-const float RIPPLE_DURATION = 2.0;
-
-// Sunlight Trees カラー定義
-const vec3 COLOR_RIPPLE = vec3(1.00, 0.88, 0.30); // 明るい黄色
-const vec3 COLOR_CORE   = vec3(1.00, 1.00, 0.85); // 白寄りのイエロー
-const vec3 COLOR_GLOW   = vec3(1.00, 0.75, 0.10); // 琥珀色のグロー
+const float DURATION = 2.0;
+const float SPEED = 0.42;
+const vec3 IVORY = vec3(1.0, 0.96, 0.79);
+const vec3 AMBER = vec3(1.0, 0.52, 0.13);
+const vec3 CORAL = vec3(0.94, 0.24, 0.20);
+const vec3 LILAC = vec3(0.80, 0.54, 0.97);
 
 void main() {
-    float aspect = u_Resolution.x / u_Resolution.y;
+    vec2 p = v_TexCoord - u_Touch;
+    p.x *= u_Resolution.x / u_Resolution.y;
+    float t = clamp(u_Time, 0.0, DURATION);
+    float fade = 1.0 - smoothstep(0.34, DURATION, t);
+    float radius = SPEED * t;
+    float width = max(1.5 / u_Resolution.y, 0.002);
+    float dist = length(p);
 
-    vec2 uv = v_TexCoord;
-    vec2 touch = u_Touch;
+    // Horizontal slices echo the sky glitches, with opposite offsets on adjacent bands.
+    float upper = 1.0 - smoothstep(0.004, 0.006, abs(p.y + radius * 0.37));
+    float lower = 1.0 - smoothstep(0.002, 0.004, abs(p.y - radius * 0.62));
+    float split = (upper - lower) * smoothstep(0.0, 0.14, t);
+    float edge = length(p + vec2(0.018 * split, 0.0)) - radius;
+    float rim = 1.0 - smoothstep(0.0, width, abs(edge));
+    float halo = 1.0 - smoothstep(0.0, 0.029, abs(edge));
+    float trail = 1.0 - smoothstep(0.0, width, abs(edge + 0.012));
+    float glint = abs(split) * (1.0 - smoothstep(0.0, 0.024, abs(edge)));
+    float flash = (1.0 - smoothstep(0.0, 0.043, dist)) * (1.0 - smoothstep(0.0, 0.31, t));
 
-    vec2 uvAspect    = vec2(uv.x * aspect, uv.y);
-    vec2 touchAspect = vec2(touch.x * aspect, touch.y);
-
-    float dist = length(uvAspect - touchAspect);
-
-    float fadeOut = 1.0 - smoothstep(RIPPLE_DURATION * 0.58, RIPPLE_DURATION, u_Time);
-
-    // 波紋リング
-    float rippleRadius = u_Time * RIPPLE_SPEED;
-    float rippleDist   = abs(dist - rippleRadius);
-    float rippleAlpha  = smoothstep(RIPPLE_WIDTH, 0.0, rippleDist);
-    rippleAlpha *= (1.0 - smoothstep(0.0, rippleRadius * 0.85, dist - rippleRadius + RIPPLE_WIDTH));
-
-    // 中心コア
-    float coreRadius = 0.018;
-    float coreAlpha  = smoothstep(coreRadius, 0.0, dist) * (1.0 - smoothstep(0.0, 0.38, u_Time));
-
-    // 外側グロー
-    float glowRadius = rippleRadius + 0.010;
-    float glowDist   = abs(dist - glowRadius);
-    float glowAlpha  = smoothstep(RIPPLE_WIDTH * 2.0, 0.0, glowDist) * 0.38;
-
-    vec3 finalColor = COLOR_RIPPLE;
-    float finalAlpha = rippleAlpha;
-
-    finalColor = mix(finalColor, COLOR_GLOW, glowAlpha * 0.45);
-    finalAlpha = max(finalAlpha, glowAlpha);
-
-    finalColor = mix(finalColor, COLOR_CORE, coreAlpha);
-    finalAlpha = max(finalAlpha, coreAlpha);
-
-    finalAlpha *= fadeOut * 0.60;
-
-    gl_FragColor = vec4(finalColor, finalAlpha);
+    vec3 color = mix(AMBER, CORAL, smoothstep(-0.010, 0.008, edge));
+    color = mix(color, mix(LILAC, AMBER, upper), glint);
+    color = mix(color, IVORY, max(rim, flash));
+    float alpha = 0.64 * rim + 0.23 * halo + 0.24 * trail + 0.42 * glint + 0.85 * flash;
+    gl_FragColor = vec4(color, min(alpha, 0.92) * fade);
 }
